@@ -32,7 +32,7 @@
             min-height: 100vh;
         }
 
-        /* Тёмный фон: частая сетка из аккуратных надписей LI-NING под углом */
+        /* Тёмный фон: частая сетка из надписей LI-NING под углом */
         body {
             display: flex;
             flex-direction: column;
@@ -94,7 +94,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 30px 16px 30px 16px;
+            padding: 26px 16px 30px 16px;
             width: 100%;
         }
 
@@ -102,8 +102,8 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 28px;
-            margin-top: 36px;
+            gap: 22px;
+            margin-top: 26px;
             width: 100%;
         }
 
@@ -111,15 +111,15 @@
             background-color: var(--white);
             color: var(--brand-red);
             border: 3px solid var(--brand-red);
-            padding: 0 20px;
+            padding: 0 16px;
             width: 270px;
-            height: 78px;
+            height: 72px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 17px;
+            font-size: 16px;
             font-weight: 800;
-            line-height: 1.25;
+            line-height: 1.2;
             text-align: center;
             cursor: pointer;
             transform: skewX(-20deg);
@@ -154,8 +154,9 @@
         }
 
         #view-menu:not(.hidden) .menu-btn:nth-child(1) { animation-delay: 0.03s; }
-        #view-menu:not(.hidden) .menu-btn:nth-child(2) { animation-delay: 0.09s; }
-        #view-menu:not(.hidden) .menu-btn:nth-child(3) { animation-delay: 0.15s; }
+        #view-menu:not(.hidden) .menu-btn:nth-child(2) { animation-delay: 0.08s; }
+        #view-menu:not(.hidden) .menu-btn:nth-child(3) { animation-delay: 0.13s; }
+        #view-menu:not(.hidden) .menu-btn:nth-child(4) { animation-delay: 0.18s; }
 
         .section-view {
             width: 100%;
@@ -207,13 +208,6 @@
         #presentations-list .file-card:nth-child(2) { animation-delay: 0.07s; }
         #presentations-list .file-card:nth-child(3) { animation-delay: 0.12s; }
         #presentations-list .file-card:nth-child(4) { animation-delay: 0.17s; }
-
-        #tech-items .file-card:nth-child(1) { animation-delay: 0.02s; }
-        #tech-items .file-card:nth-child(2) { animation-delay: 0.06s; }
-        #tech-items .file-card:nth-child(3) { animation-delay: 0.10s; }
-        #tech-items .file-card:nth-child(4) { animation-delay: 0.14s; }
-        #tech-items .file-card:nth-child(5) { animation-delay: 0.18s; }
-        #tech-items .file-card:nth-child(6) { animation-delay: 0.22s; }
 
         .file-icon {
             background: var(--brand-red);
@@ -305,14 +299,92 @@
             background: #f8f8f8;
         }
 
-        .profile-box {
+        .profile-box,
+        .history-card {
             background-color: var(--white);
             color: #222;
-            padding: 20px;
+            padding: 18px;
             border: 2px solid var(--brand-red);
             box-shadow: 0 0 14px rgba(227, 6, 19, 0.35);
-            font-size: 15px;
+            font-size: 14px;
             line-height: 1.6;
+        }
+
+        .history-card h3 {
+            margin: 0 0 10px 0;
+            font-size: 17px;
+            font-weight: 900;
+            color: var(--brand-red);
+            text-transform: uppercase;
+        }
+
+        .history-card p {
+            margin: 0 0 10px 0;
+        }
+
+        .history-card p:last-child {
+            margin-bottom: 0;
+        }
+
+        .history-hero {
+            background-color: #000;
+            color: var(--white);
+            border: 2px solid var(--brand-red);
+            padding: 26px 16px;
+            text-align: center;
+            box-shadow: 0 0 18px rgba(227, 6, 19, 0.45);
+        }
+
+        .history-hero h2 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .history-hero .sub {
+            margin-top: 8px;
+            font-size: 13px;
+            color: var(--brand-red);
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .history-media-slot {
+            border: 2px solid var(--brand-red);
+            background: #111;
+            box-shadow: 0 0 14px rgba(227, 6, 19, 0.35);
+            overflow: hidden;
+        }
+
+        .history-media-slot img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .history-media-slot.hidden {
+            display: none !important;
+        }
+
+        .pillars-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .pillar-item {
+            border-left: 4px solid var(--brand-red);
+            padding-left: 10px;
+        }
+
+        .pillar-item strong {
+            display: block;
+            color: var(--brand-red);
+            font-size: 13px;
+            text-transform: uppercase;
+            margin-bottom: 2px;
         }
 
         .bottom-nav {
@@ -403,6 +475,9 @@
             <button class="menu-btn" onclick="navigate('instructions')">
                 <span>Инструкции</span>
             </button>
+            <button class="menu-btn" onclick="navigate('history')">
+                <span>История<br>компании</span>
+            </button>
         </div>
 
         <div id="view-presentations" class="section-view hidden">
@@ -423,18 +498,128 @@
             </div>
         </div>
 
+        <!-- ТЕХНОЛОГИИ: только ТЕСТ -->
         <div id="view-tech" class="section-view hidden">
-            <h2 class="section-title">Технологии</h2>
-            <div id="tech-items" style="display:flex;flex-direction:column;gap:12px;"></div>
+            <div class="test-box">Тест</div>
         </div>
 
-        <div id="view-tech-detail" class="section-view hidden">
-            <h2 class="section-title" id="tech-detail-title"></h2>
-            <div class="profile-box" id="tech-detail-content" style="white-space:pre-line;"></div>
-        </div>
-
+        <!-- ИНСТРУКЦИИ: только ТЕСТ -->
         <div id="view-instructions" class="section-view hidden">
             <div class="test-box">Тест</div>
+        </div>
+
+        <!-- ИСТОРИЯ КОМПАНИИ -->
+        <div id="view-history" class="section-view hidden">
+            <div class="history-hero">
+                <h2>История компании</h2>
+                <div class="sub">ЛИ НИН · LI-NING</div>
+            </div>
+
+            <!-- Файл 1 (слайдер/изображение) -->
+            <div class="history-media-slot hidden" id="history-media-1">
+                <img alt="Файл 1" onerror="tryNextExtension(this, 1)">
+            </div>
+
+            <div class="history-card">
+                <h3>Ли Нин — основатель бренда</h3>
+                <p>Ли Нин родился 8 сентября 1963 года — китайский гимнаст и предприниматель, трёхкратный олимпийский чемпион 1984 года, двукратный чемпион мира. Основатель компании Li-Ning, производящей спортивную одежду.</p>
+                <p>Самый титулованный китайский гимнаст в истории мужской китайской гимнастики — выиграл 6 медалей на Олимпийских играх и 11 медалей на чемпионатах мира.</p>
+            </div>
+
+            <!-- Файл 2 -->
+            <div class="history-media-slot hidden" id="history-media-2">
+                <img alt="Файл 2" onerror="tryNextExtension(this, 2)">
+            </div>
+
+            <div class="history-card">
+                <h3>Начало пути</h3>
+                <p>Отец Ли Нина был учителем музыки, поэтому с ранних лет стал развивать у сына музыкальный талант. Когда в 6 лет из-за травмы голосовых связок Ли Нин на несколько дней потерял возможность петь, он решил начать заниматься на турнике.</p>
+                <p>Он стал активно заниматься гимнастикой и уже в 1971 году в возрасте 8 лет попал в команду Гуанси-Чжуанского автономного района по спортивной гимнастике.</p>
+                <p>Тренером, который сразу оценил скорость и мастерство гимнаста, был Джанг Джиен, и, как покажет время, именно он будет сопровождать Ли на протяжении всей его карьеры.</p>
+                <p>Несмотря на отличительное упорство и настойчивость в достижении цели, многие считали Ли неуправляемым, непослушным, что и отталкивало от него спортивных чиновников. Только благодаря настоятельной протекции тренера и несомненной атлетической подготовке, Ли смог попасть в национальную сборную Китая по спортивной гимнастике в 1980 году. На тот момент ему было всего 17 лет и его профессиональная карьера только начиналась.</p>
+            </div>
+
+            <!-- Файл 3 -->
+            <div class="history-media-slot hidden" id="history-media-3">
+                <img alt="Файл 3" onerror="tryNextExtension(this, 3)">
+            </div>
+
+            <div class="history-card">
+                <h3>Первые победы и титул «Принц Гимнастики»</h3>
+                <p>Первую победу за пределами Поднебесной Ли Нин одержал на Международной универсиаде, которая проходила в Бухаресте в 1981 году. Там юный атлет из Китая занял первые места в вольных упражнениях и в дисциплине «конь». Также в 1981 году он завоевал бронзу на чемпионате в Москве (СССР).</p>
+                <p>В 1982 году Ли Нин завоевал 4 золотых медали в Дели на Азиатских играх. Почувствовав вкус побед, он готовился к новым соревнованиям ещё яростнее.</p>
+                <p>Свой легендарный титул «Принц Гимнастики» Ли Нин получил на 66-м кубке мира в 1982 году в Загребе (Хорватия). Его выступления поразили публику и судейский состав. Атлет выиграл 6 золотых медалей из 7 возможных дисциплин и навсегда вошёл в историю мирового спорта.</p>
+                <p>После ошеломительной победы в 1982 году в Хорватии Ли Нин и его тренер Джанг Джиен начали активную подготовку к Олимпийским играм, на которых Ли следовало подтвердить свой титул на мировой арене.</p>
+                <p>Олимпийские игры 1984 года были первыми для Китая, поэтому за всеми успехами и неудачами пристально наблюдала вся страна, что не могло не сказаться на моральной нагрузке команды и Ли Нина в частности.</p>
+                <p>Как результат упорных тренировок, Ли завоевал 6 медалей, из которых:</p>
+                <p>• 3 золотые медали — упражнение «кольца», «вольное упражнение», «конь»;<br>
+                   • 2 серебряные медали — «Опорный прыжок» и командная награда;<br>
+                   • 1 бронзовая — «Параллельные брусья».</p>
+                <p>На этой Олимпиаде Ли Нин стал спортсменом с наибольшим количеством медалей, чем окончательно утвердил свой титул «Принц Гимнастики» и вошёл в список величайших спортсменов всех времён.</p>
+            </div>
+
+            <!-- Файл 4 -->
+            <div class="history-media-slot hidden" id="history-media-4">
+                <img alt="Файл 4" onerror="tryNextExtension(this, 4)">
+            </div>
+
+            <div class="history-card">
+                <h3>Завершение карьеры и рождение бренда</h3>
+                <p>Несмотря на то, что спортивная карьера гимнаста в среднем длится около 10 лет, Ли Нин участвовал и побеждал в соревнованиях около 17 лет. За эти годы он выиграл 14 чемпионатов мира и 106 золотых медалей на соревнованиях в Китае и за рубежом.</p>
+                <p>К 1988 году Ли получил множество травм и решил завершить спортивную карьеру, когда руководство сборной Китая вынудило его возглавить команду на предстоящих Олимпийских играх в Сеуле. Выступление оказалось провальным для всей сборной: травма лодыжки стала причиной плохого выступления Ли Нина, и команда вернулась на родину с 2 медалями.</p>
+                <p>После этих событий Ли объявил об окончательном завершении своей карьеры. В 1988 году Ли Нин покинул большой спорт, но навсегда запечатлел своё наследие в истории мировой гимнастики — он лично разработал несколько гимнастических движений, которые до сих пор применяют гимнасты всего мира: «Кольца Ли Нина 2С», «Кольца Ли Нина В» и «Конь Ли Нина D».</p>
+                <p>Выбор вариантов для дальнейшего развития у бывшего спортсмена был незавидный — или становиться тренером, как большинство бывших спортсменов, или искать работу во всевозможных спортивных организациях.</p>
+                <p>Но уже тогда у Ли появилось чёткое видение своего будущего дела. На международных турнирах он неоднократно сталкивался со всевозможной экипировкой спортивных брендов. Его поражала технологичность, удобство и красота. Ли Нин любил спорт, понимал суть спортивного мастерства и то, как спорт меняет качество жизни людей. Тогда он и решил создать бренд, который объединит людей вокруг спорта и предоставит китайским спортсменам национальный бренд для выступлений на мировой арене.</p>
+                <p>Li-Ning — это китайская компания по производству спортивной обуви, одежды, снаряжения и аксессуаров. Она была основана в 1990 году с целью создания национальной формы, в которой атлеты смогли бы представлять Китай и её культуру на Олимпийских играх. Спустя 30 лет это намерение привело к появлению известной во всём мире марки, находящейся на передовой дизайна и технологий двадцать первого века.</p>
+                <p>На сегодняшний день Li-Ning является первым и пока единственным китайским брендом спортивной одежды, принявшим участие на Неделе моды.</p>
+            </div>
+
+            <div class="history-card">
+                <h3>Цель, слоган, миссия и ценности</h3>
+                <div class="pillars-grid">
+                    <div class="pillar-item">
+                        <strong>Цель</strong>
+                        Быть самым известным, стильным и ведущим мировым спортивным брендом из Китая.
+                    </div>
+                    <div class="pillar-item">
+                        <strong>Слоган</strong>
+                        ВСЁ ВОЗМОЖНО
+                    </div>
+                    <div class="pillar-item">
+                        <strong>Миссия</strong>
+                        Позволить спорту зажечь страсть в сердцах людей.
+                    </div>
+                    <div class="pillar-item">
+                        <strong>Ценности</strong>
+                        • Развивать спорт<br>
+                        • Делать всё возможное, чтобы победить<br>
+                        • Индивидуальная и командная синергия<br>
+                        • Идеальная гармония между сотрудниками, организацией, обществом и природой
+                    </div>
+                </div>
+            </div>
+
+            <!-- Файл 5 -->
+            <div class="history-media-slot hidden" id="history-media-5">
+                <img alt="Файл 5" onerror="tryNextExtension(this, 5)">
+            </div>
+
+            <div class="history-card">
+                <h3>Ключевые моменты в истории компании</h3>
+                <p><strong>1989–2003:</strong> Регистрация торговой марки «LI-NING». Спонсор китайской делегации на 11-х Азиатских играх, Олимпийских играх в Барселоне, Атланте и Сиднее. Основан первый центр дизайна, исследований и разработок в Фошань, Гуандун. Установлена корпоративная миссия, видение, ценности, стратегия развития и слоган «Возможно всё».</p>
+                <p><strong>2004–2008:</strong> Открытие центра дизайна одежды, исследований и разработок в Гонконге. Контракт с Испанской баскетбольной ассоциацией. Стратегический альянс с NBA (Шакил О'Нил, Дэймон Джонс). Запущена платформа с технологией «LI-NING BOW». Официальный партнёр Олимпийского комитета Испании.</p>
+                <p><strong>2009–2013:</strong> Объявлено о спонсорстве национальной сборной Китая по бадминтону, настольному теннису, гимнастике, стрельбе и прыжкам в воду. Новый логотип и слоган «Сделай перемены». Награды «100 самых ценных обувных брендов Китая 2010» и «10 лучших китайских предприятий по производству спортивной обуви». 22 золотые медали на Олимпийских играх 2012 в Лондоне.</p>
+                <p><strong>2014–2016:</strong> Экологичная обувь Green in Black получила Germany iF Design Award. Проект LI-NING China 10K Road Racing League. Партнёрство с Danskin (профессиональный танцевальный и спортивный бренд США).</p>
+            </div>
+
+            <div class="history-card">
+                <h3>Ключевые категории</h3>
+                <p><strong>Training</strong> — технологичная коллекция беговой одежды и обуви (лёгкий бег и марафон).</p>
+                <p><strong>Running</strong> — коллекция одежды и обуви для тренировок в зале и на улице (GYM, Active, Essentials).</p>
+                <p><strong>Basketball</strong> — одежда, вдохновлённая баскетболом (Профессиональный баскетбол, BadFive).</p>
+                <p><strong>Way of Wade</strong> — персональная линия одежды для баскетбола от Дуэйна Уэйда.</p>
+                <p><strong>Trend</strong> — одежда, вдохновлённая баскетболом (Профессиональный баскетбол, BadFive).</p>
+            </div>
         </div>
 
         <div id="view-profile" class="section-view hidden">
@@ -482,47 +667,37 @@
             }
         ];
 
-        const techItems = [
-            {
-                title: "Fill Power (FP)",
-                short: "Способность пуха восстанавливать объем и удерживать тепло.",
-                content: "FP 550–650: пух менее пышный, куртка тяжелее и объемнее.\nFP 700–850+: пух более пышный и легкий, высокое тепло при меньшем весе и объеме.\n\nНаполнители: утиный пух, гусиный пух."
-            },
-            {
-                title: "LN BACTERIA PROOF",
-                short: "Антибактериальная защита.",
-                content: "Препятствует размножению бактерий и появлению неприятного запаха."
-            },
-            {
-                title: "LN FIR WARM",
-                short: "Сохранение тепла с использованием дальнего инфракрасного излучения.",
-                content: "Технология удержания тепла за счет дальнего инфракрасного излучения."
-            },
-            {
-                title: "LN BASE DRY",
-                short: "Отведение влаги от тела.",
-                content: "Поддерживает сухость и комфорт во время активности."
-            },
-            {
-                title: "LN WARM / STATIC PROOF / WATER REPELLENT",
-                short: "Тепло, антистатика и защита от брызг.",
-                content: "• LN WARM — сохранение тепла в холодную погоду.\n• LN STATIC PROOF — снижает накопление статического электричества.\n• LN WATER REPELLENT — защищает от брызг и помогает сохранять одежду сухой."
-            },
-            {
-                title: "Космические технологии",
-                short: "Базальтовое волокно.",
-                content: "Инновационные материалы на основе базальтового волокна."
+        const historyExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+
+        function initHistoryMedia() {
+            for (let i = 1; i <= 5; i++) {
+                const slot = document.getElementById('history-media-' + i);
+                const img = slot ? slot.querySelector('img') : null;
+                if (!slot || !img) continue;
+                slot.classList.remove('hidden');
+                img.src = `./${i}.${historyExtensions[0]}`;
             }
-        ];
+        }
 
-        let currentTechIndex = 0;
+        function tryNextExtension(imgEl, fileNumber) {
+            const currentExt = (imgEl.src.split('.').pop() || '').toLowerCase();
+            const idx = historyExtensions.indexOf(currentExt);
+            const nextIdx = idx + 1;
+
+            if (nextIdx < historyExtensions.length) {
+                imgEl.src = `./${fileNumber}.${historyExtensions[nextIdx]}`;
+            } else {
+                // Если ни один формат не найден — скрываем слот
+                const slot = imgEl.closest('.history-media-slot');
+                if (slot) slot.classList.add('hidden');
+            }
+        }
+
         let currentPresentationIndex = 0;
-
         let pdfRenderId = 0;
         let activeRenderTask = null;
         let loadedPdfKey = null;
         let pdfLoading = false;
-
         let viewStack = ['menu'];
 
         function cancelActivePdfRender(clearIfLoading = true) {
@@ -562,21 +737,6 @@
                         <p>${pres.subtitle}</p>
                     </div>
                 `;
-                container.appendChild(div);
-            });
-        }
-
-        function renderTechList() {
-            const container = document.getElementById('tech-items');
-            container.innerHTML = '';
-            techItems.forEach((item, idx) => {
-                const div = document.createElement('div');
-                div.className = 'file-card';
-                div.onclick = () => {
-                    currentTechIndex = idx;
-                    navigate('tech-detail');
-                };
-                div.innerHTML = `<div class="file-info"><h3>${item.title}</h3><p>${item.short}</p></div>`;
                 container.appendChild(div);
             });
         }
@@ -718,10 +878,13 @@
                 cancelActivePdfRender(true);
             }
 
-            ['menu', 'presentations', 'presentation-detail', 'tech', 'tech-detail', 'instructions', 'profile'].forEach(v => {
-                document.getElementById('view-' + v).classList.add('hidden');
+            ['menu', 'presentations', 'presentation-detail', 'tech', 'instructions', 'history', 'profile'].forEach(v => {
+                const el = document.getElementById('view-' + v);
+                if (el) el.classList.add('hidden');
             });
-            document.getElementById('view-' + view).classList.remove('hidden');
+
+            const target = document.getElementById('view-' + view);
+            if (target) target.classList.remove('hidden');
 
             document.getElementById('btn-home').classList.toggle('active', view === 'menu');
             document.getElementById('btn-profile').classList.toggle('active', view === 'profile');
@@ -735,11 +898,6 @@
         }
 
         function navigate(view) {
-            if (view === 'tech-detail') {
-                const item = techItems[currentTechIndex];
-                document.getElementById('tech-detail-title').textContent = item.title;
-                document.getElementById('tech-detail-content').textContent = item.content;
-            }
             if (view === 'profile') {
                 renderProfile();
             }
@@ -751,11 +909,6 @@
             if (viewStack.length > 1) {
                 viewStack.pop();
                 const prev = viewStack[viewStack.length - 1];
-                if (prev === 'tech-detail') {
-                    const item = techItems[currentTechIndex];
-                    document.getElementById('tech-detail-title').textContent = item.title;
-                    document.getElementById('tech-detail-content').textContent = item.content;
-                }
                 if (prev === 'profile') renderProfile();
                 showView(prev);
             }
@@ -767,7 +920,7 @@
         }
 
         renderPresentationsList();
-        renderTechList();
+        initHistoryMedia();
         showView('menu');
     </script>
 </body>
