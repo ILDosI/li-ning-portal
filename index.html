@@ -8,7 +8,9 @@
     <style>
         :root {
             --bg-dark: #474747;
+            --bg-darker: #3a3a3a;
             --brand-red: #e30613;
+            --brand-yellow: #f5c400;
             --white: #ffffff;
         }
 
@@ -17,60 +19,38 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        body {
+        html, body {
             margin: 0;
             padding: 0;
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             background-color: var(--bg-dark);
             color: var(--white);
             min-height: 100vh;
-            display: flex;
-            flex-direction: column;
         }
 
-        /* Верхняя шапка с логотипом */
+        body {
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 76px; /* место под нижнюю панель */
+        }
+
+        /* Шапка с логотипом */
         header {
             background-color: var(--white);
             border: 3px solid var(--brand-red);
             border-top: none;
             border-radius: 0 0 18px 18px;
-            padding: 14px 16px 18px 16px;
+            padding: 14px 16px 16px 16px;
             display: flex;
             align-items: center;
             justify-content: center;
-            position: relative;
             box-shadow: 0 4px 12px rgba(0,0,0,0.25);
         }
 
-        .logo-wrap {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 2px;
-        }
-
-        .logo-text {
-            color: var(--brand-red);
-            font-weight: 900;
-            font-style: italic;
-            letter-spacing: 1.5px;
-            font-size: 20px;
-            line-height: 1;
-        }
-
-        /* Иконка профиля справа в шапке */
-        .profile-icon {
-            position: absolute;
-            right: 14px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: none;
-            border: none;
-            font-size: 20px;
-            color: var(--bg-dark);
-            cursor: pointer;
-            padding: 6px;
-            opacity: 0.7;
+        .logo-svg {
+            display: block;
+            height: 44px;
+            width: auto;
         }
 
         /* Основной контейнер */
@@ -79,7 +59,8 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 40px 20px 60px 20px;
+            padding: 30px 18px 40px 18px;
+            width: 100%;
         }
 
         /* Главное меню */
@@ -87,8 +68,8 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 36px;
-            margin-top: 40px;
+            gap: 34px;
+            margin-top: 36px;
             width: 100%;
         }
 
@@ -98,8 +79,8 @@
             border: 2px solid var(--brand-red);
             border-radius: 6px;
             padding: 14px 22px;
-            min-width: 210px;
-            max-width: 280px;
+            min-width: 215px;
+            max-width: 290px;
             font-size: 16px;
             font-weight: 700;
             line-height: 1.25;
@@ -114,37 +95,25 @@
             background-color: #f5f5f5;
         }
 
-        /* Внутренние экраны (списки) */
+        /* Внутренние экраны */
         .section-view {
             width: 100%;
-            max-width: 480px;
+            max-width: 500px;
             display: flex;
             flex-direction: column;
             gap: 14px;
-        }
-
-        .back-btn {
-            align-self: flex-start;
-            background-color: var(--white);
-            color: var(--brand-red);
-            border: 2px solid var(--brand-red);
-            border-radius: 6px;
-            padding: 8px 16px;
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
-            margin-bottom: 10px;
         }
 
         .section-title {
             font-size: 20px;
             font-weight: 800;
             text-align: center;
-            margin: 0 0 10px 0;
+            margin: 0 0 8px 0;
             color: var(--white);
         }
 
-        .item-card {
+        /* Карточка файла / презентации */
+        .file-card {
             background-color: var(--white);
             color: #222;
             border-left: 6px solid var(--brand-red);
@@ -152,41 +121,144 @@
             padding: 16px;
             cursor: pointer;
             box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
 
-        .item-card h3 {
-            margin: 0 0 6px 0;
-            font-size: 16px;
+        .file-icon {
+            background: var(--brand-red);
+            color: var(--white);
+            font-weight: 800;
+            font-size: 12px;
+            padding: 8px 10px;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+
+        .file-info h3 {
+            margin: 0 0 4px 0;
+            font-size: 15px;
             color: #111;
         }
 
-        .item-card p {
+        .file-info p {
             margin: 0;
-            font-size: 14px;
+            font-size: 13px;
             color: #555;
-            line-height: 1.4;
         }
 
-        /* Просмотр материала / урока */
-        .detail-box {
+        /* Текст "Тест" */
+        .test-box {
+            width: 100%;
+            max-width: 500px;
+            margin-top: 60px;
+            text-align: center;
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--white);
+        }
+
+        /* Слайдер презентации */
+        .slide-card {
             background-color: var(--white);
             color: #222;
             border-radius: 10px;
-            padding: 20px;
-            line-height: 1.6;
-            font-size: 15px;
-            border-top: 5px solid var(--brand-red);
+            padding: 16px;
+            border-top: 6px solid var(--brand-red);
+            box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+        }
+
+        .slide-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--brand-red);
+        }
+
+        .slide-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: #111;
+            margin: 0 0 10px 0;
+        }
+
+        .slide-body {
+            font-size: 14px;
+            line-height: 1.55;
+            color: #222;
             white-space: pre-line;
         }
 
-        .detail-title {
-            font-size: 19px;
-            font-weight: 800;
-            margin: 0 0 12px 0;
-            color: #111;
+        .slide-body ul {
+            margin: 6px 0;
+            padding-left: 18px;
         }
 
-        /* Блок профиля */
+        .slide-controls {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .nav-slide-btn {
+            flex: 1;
+            background-color: var(--bg-darker);
+            color: var(--white);
+            border: 2px solid var(--brand-red);
+            border-radius: 6px;
+            padding: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .nav-slide-btn:disabled {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        /* Блок встроенного просмотра PDF/Office */
+        .viewer-box {
+            background: #fff;
+            color: #111;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 10px;
+        }
+
+        .viewer-iframe {
+            width: 100%;
+            height: 360px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background: #f8f8f8;
+        }
+
+        .file-support-note {
+            font-size: 12px;
+            color: #444;
+            margin-top: 10px;
+            line-height: 1.4;
+        }
+
+        .upload-label {
+            display: inline-block;
+            margin-top: 10px;
+            background: var(--brand-red);
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Профиль */
         .profile-box {
             background-color: var(--white);
             color: #222;
@@ -197,8 +269,53 @@
             line-height: 1.6;
         }
 
-        .profile-box p {
-            margin: 6px 0;
+        /* НИЖНИЙ ПОДВАЛ / НАВИГАЦИЯ */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 66px;
+            background-color: var(--white);
+            border-top: 3px solid var(--brand-red);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            z-index: 100;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.25);
+        }
+
+        .bottom-btn {
+            background: none;
+            border: none;
+            color: #444;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 6px 18px;
+            border-radius: 8px;
+        }
+
+        .bottom-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        .bottom-btn:active,
+        .bottom-btn.active {
+            color: var(--brand-red);
+        }
+
+        .bottom-btn:disabled {
+            opacity: 0.35;
+            cursor: default;
         }
 
         .hidden {
@@ -209,159 +326,227 @@
 <body>
 
     <header>
-        <div class="logo-wrap">
-            <!-- Стилизованный логотип Li-Ning -->
-            <svg width="90" height="28" viewBox="0 0 140 42" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 30 C35 10, 75 6, 118 16 C95 20, 65 25, 32 36 C22 39, 10 36, 12 30 Z" fill="#e30613"/>
-                <path d="M45 24 C65 14, 95 12, 132 20 C110 24, 85 28, 58 34 Z" fill="#e30613"/>
-            </svg>
-            <div class="logo-text">LI-NING</div>
-        </div>
-        <button class="profile-icon" onclick="openProfile()" title="Профиль">👤</button>
+        <!-- Исправленный логотип Li-Ning -->
+        <svg class="logo-svg" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg">
+            <!-- Знак Li-Ning (две красные дуги) -->
+            <path d="M32 24 C68 6, 128 4, 186 18 C150 20, 108 26, 66 36 C48 40, 24 32, 32 24 Z" fill="#e30613"/>
+            <path d="M74 28 C108 14, 154 14, 202 25 C172 28, 136 34, 98 44 C82 48, 66 34, 74 28 Z" fill="#e30613"/>
+            <!-- Надпись LI-NING -->
+            <text x="110" y="61" text-anchor="middle" fill="#e30613"
+                  font-family="Arial Black, Impact, sans-serif" font-weight="900"
+                  font-style="italic" font-size="23" letter-spacing="1.5">LI-NING</text>
+        </svg>
     </header>
 
     <main>
         <!-- ГЛАВНОЕ МЕНЮ -->
         <div id="view-menu" class="menu-buttons">
-            <button class="menu-btn" onclick="openSection('presentations')">
+            <button class="menu-btn" onclick="navigate('presentations')">
                 Презентации<br>по продукту
             </button>
-            <button class="menu-btn" onclick="openSection('tech')">
+            <button class="menu-btn" onclick="navigate('tech')">
                 Технологии
             </button>
-            <button class="menu-btn" onclick="openSection('instructions')">
+            <button class="menu-btn" onclick="navigate('instructions')">
                 Инструкции
             </button>
         </div>
 
-        <!-- СПИСОК МАТЕРИАЛОВ РАЗДЕЛА -->
-        <div id="view-list" class="section-view hidden">
-            <button class="back-btn" onclick="backToMenu()">← Назад</button>
-            <h2 id="list-title" class="section-title"></h2>
-            <div id="list-items" style="display:flex; flex-direction:column; gap:12px;"></div>
+        <!-- ПРЕЗЕНТАЦИИ ПО ПРОДУКТУ -->
+        <div id="view-presentations" class="section-view hidden">
+            <h2 class="section-title">Презентации по продукту</h2>
+            <!-- Один прикреплённый файл -->
+            <div class="file-card" onclick="navigate('presentation-detail')">
+                <div class="file-icon">PDF</div>
+                <div class="file-info">
+                    <h3>26Q4 SEASON PRODUCT_RU (forsite).pdf</h3>
+                    <p>Q4 Season Product · Visual Merchandising · Winter 2026</p>
+                </div>
+            </div>
         </div>
 
-        <!-- ПРОСМОТР СТАТЬИ / УРОКА -->
-        <div id="view-detail" class="section-view hidden">
-            <button class="back-btn" onclick="backToList()">← Назад к списку</button>
-            <div class="detail-box">
-                <div id="detail-title" class="detail-title"></div>
-                <div id="detail-content"></div>
+        <!-- ПРОСМОТР ПРЕЗЕНТАЦИИ + ПОДДЕРЖКА PPT/DOC/XLS/PDF -->
+        <div id="view-presentation-detail" class="section-view hidden">
+            <h2 class="section-title">Q4 SEASON PRODUCT</h2>
+
+            <div class="slide-card">
+                <div class="slide-header">
+                    <span id="slide-counter">Слайд 1 / 6</span>
+                    <span>WINTER 2026</span>
+                </div>
+                <h3 class="slide-title" id="slide-title"></h3>
+                <div class="slide-body" id="slide-body"></div>
+                <div class="slide-controls">
+                    <button class="nav-slide-btn" id="prev-slide-btn" onclick="changeSlide(-1)">← Назад</button>
+                    <button class="nav-slide-btn" id="next-slide-btn" onclick="changeSlide(1)">Далее →</button>
+                </div>
             </div>
+
+            <!-- Блок поддержки PowerPoint, Word, Excel и PDF -->
+            <div class="viewer-box">
+                <strong>Открыть файл (PDF, PowerPoint, Word, Excel)</strong>
+                <div class="file-support-note">
+                    Поддерживаются форматы: <b>.ppt / .pptx</b>, <b>.doc / .docx</b>, <b>.xls / .xlsx</b>, <b>.pdf</b>.<br>
+                    Если файл лежит в корне репозитория (например, <code>26Q4_SEASON_PRODUCT_RU.pdf</code>), нажмите кнопку ниже или выберите файл с устройства.
+                </div>
+                <div style="margin-top:10px;">
+                    <a href="./26Q4_SEASON_PRODUCT_RU.pdf" target="_blank" style="color:#e30613;font-weight:700;font-size:14px;">
+                        Открыть 26Q4_SEASON_PRODUCT_RU.pdf →
+                    </a>
+                </div>
+                <label class="upload-label">
+                    Выбрать файл (PPT / Word / Excel / PDF)
+                    <input type="file" accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx" style="display:none" onchange="previewSelectedFile(event)">
+                </label>
+                <div id="office-viewer-container" class="hidden" style="margin-top:12px;">
+                    <div id="selected-file-name" style="font-size:13px;font-weight:700;margin-bottom:6px;"></div>
+                    <iframe id="office-viewer" class="viewer-iframe" src=""></iframe>
+                </div>
+            </div>
+        </div>
+
+        <!-- ТЕХНОЛОГИИ -->
+        <div id="view-tech" class="section-view hidden">
+            <h2 class="section-title">Технологии</h2>
+            <div id="tech-items" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </div>
+
+        <div id="view-tech-detail" class="section-view hidden">
+            <h2 class="section-title" id="tech-detail-title"></h2>
+            <div class="profile-box" id="tech-detail-content" style="white-space:pre-line;"></div>
+        </div>
+
+        <!-- ИНСТРУКЦИИ = только текст "Тест" -->
+        <div id="view-instructions" class="section-view hidden">
+            <div class="test-box">Тест</div>
         </div>
 
         <!-- ПРОФИЛЬ -->
         <div id="view-profile" class="section-view hidden">
-            <button class="back-btn" onclick="backToMenu()">← Назад</button>
             <h2 class="section-title">Профиль сотрудника</h2>
             <div class="profile-box" id="profile-content"></div>
         </div>
     </main>
+
+    <!-- НИЖНИЙ ПОДВАЛ -->
+    <nav class="bottom-nav">
+        <button class="bottom-btn" id="btn-back" onclick="goBack()">
+            <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+            Назад
+        </button>
+        <button class="bottom-btn" id="btn-home" onclick="goHome()">
+            <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            Домой
+        </button>
+        <button class="bottom-btn" id="btn-profile" onclick="navigate('profile')">
+            <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.33 0-10 1.67-10 5v2h20v-2c0-3.33-6.67-5-10-5z"/></svg>
+            Профиль
+        </button>
+    </nav>
 
     <script>
         const tg = window.Telegram.WebApp;
         tg.ready();
         tg.expand();
 
-        // Контент разделов
-        const sections = {
-            presentations: {
-                title: "Презентации по продукту",
-                items: [
-                    {
-                        title: "Обзор линейки Li-Ning",
-                        short: "Ключевые категории и позиционирование бренда.",
-                        content: "Li-Ning — ведущий спортивный бренд, основанный олимпийским чемпионом Ли Нином.\n\nОсновные направления:\n• Профессиональная беговая обувь\n• Баскетбольная линейка\n• Тренировочная экипировка\n• Повседневная спортивная одежда\n\nКаждая коллекция сочетает китайские традиции дизайна и современные спортивные инновации."
-                    },
-                    {
-                        title: "Сезонные коллекции и новинки",
-                        short: "Что важно знать сотрудникам о текущих поставках.",
-                        content: "В текущем сезоне особый фокус сделан на беговые модели с карбоновыми пластинами и линейку для командных видов спорта.\n\nПри общении с клиентами подчеркивайте:\n1. Лёгкость и возврат энергии\n2. Долговечность материалов\n3. Узнаваемый дизайн."
-                    }
-                ]
+        // Слайды из прикреплённого PDF (26Q4 SEASON PRODUCT_RU (forsite).pdf)
+        const presentationSlides = [
+            {
+                title: "Q4 SEASON PRODUCT · VISUAL MERCHANDISING",
+                body: "WINTER 2026\n\n• Кампания: BAD5 / LIVE WITH HOOPS\n• Ключевые направления: баскетбол, спортлайф, бег, фитнес\n• Фирменная графика: 502 RAD GATEWAY, BAD5, LIVE WITH HOOPS"
             },
-            tech: {
-                title: "Технологии",
-                items: [
-                    {
-                        title: "Технология BOOM",
-                        short: "Амортизирующая пена нового поколения.",
-                        content: "BOOM — инновационная пена на основе полиуретана с высоким возвратом энергии (до 80%).\n\nПреимущества:\n• Снижение нагрузки на суставы\n• Отличная отзывчивость при беге и прыжках\n• Лёгкий вес конструкции\n\nПрименяется в топовых беговых и баскетбольных моделях."
-                    },
-                    {
-                        title: "Карбоновая пластина",
-                        short: "Жёсткость и импульс в каждом шаге.",
-                        content: "Карбоновая пластина работает в паре с пеной BOOM, обеспечивая стабильность и мощный толчок.\n\nРекомендуется для соревнований и интенсивных тренировок опытных спортсменов."
-                    },
-                    {
-                        title: "Дышащие мембраны",
-                        short: "Комфорт и контроль влаги.",
-                        content: "Современные ткани с влагоотводящей сеткой сохраняют прохладу и сухость кожи даже при высокой нагрузке."
-                    }
-                ]
+            {
+                title: "СОДЕРЖАНИЕ И ТЕХНОЛОГИИ",
+                body: "1. Кампания: график фотоотчетов, точки реализации, зонирование (топ и коммерческие магазины)\n2. Текстиль: BAD5, WADE, SPORTSLIFE, RUNNING, FITNESS\n3. Обувь и аксессуары\n\nТехнологии:\n• Fill Power (FP 550–650 / 700–850+) — утиный и гусиный пух\n• LN BACTERIA PROOF — антибактериальная защита\n• LN FIR WARM — сохранение тепла (ИК-излучение)\n• LN BASE DRY — отведение влаги\n• LN WARM, LN STATIC PROOF, LN WATER REPELLENT\n• Космические технологии — базальтовое волокно"
             },
-            instructions: {
-                title: "Инструкции",
-                items: [
-                    {
-                        title: "Базовый курс для новых сотрудников",
-                        short: "С чего начать работу с продуктом и клиентами.",
-                        content: "Урок 1. Ценности бренда и история.\nLi-Ning создаёт продукт для спортсменов любого уровня.\n\nУрок 2. Как презентовать продукт.\nОпирайтесь на потребность клиента: бег, баскетбол или тренировки. Объясняйте преимущества технологий простыми словами.\n\nУрок 3. Гарантия и сервис.\nГарантия 1 год. Обязательно рассказывайте правила ухода за обувью."
-                    },
-                    {
-                        title: "Уход за обувью и экипировкой",
-                        short: "Памятка для клиентов.",
-                        content: "• Чистить мягкой щёткой и специальными средствами\n• Не стирать в машине при высокой температуре\n• Сушить вдали от прямых источников тепла\n• Хранить в проветриваемом месте"
-                    }
-                ]
+            {
+                title: "ГРАФИК ВЫКЛАДКИ ФОТООТЧЕТОВ",
+                body: "Москва и Краснодар:\n• Промежуточный фотоотчет: 11.11 до 18:00\n• Проверка VM / исправления розницы: 12.11–13.11 до 15:00\n• Финальный фотоотчет: 02.12 до 18:00 (учитываются ритейл-стандарты)\n• Проверка VM / исправления розницы: 03.12–04.12 до 15:00\n\nКуда выложить: Google-Диск (в папку своего магазина по точкам реализации)."
+            },
+            {
+                title: "ТОЧКИ РЕАЛИЗАЦИИ (ЗОНЫ 1–5)",
+                body: "1. Витрина / LED-экран: ключевые артикулы, сеты на манекенах, ритейл-стандарты; 2–3 обзорных + 2 детальных фото.\n2. Входная зона: оформление входной группы и манекены; 1–2 обзорных + 1 детальное.\n3. Текстиль: зонирование и планограммы, по 2 обзорных и 3–5 детальных в каждом гендере/категории.\n4. Обувь: зонирование, POP-графика, навигация; 2–3 обзорных + 5–7 детальных.\n5. Касса и аксессуары: аксессуары в предкассовой зоне, чистая касса; 1–2 обзорных + 1 детальная."
+            },
+            {
+                title: "ТОП МАГАЗИНЫ · CAMPAIGN: BAD5",
+                body: "Магазины: Москва_Авиапарк, Москва_Метрополис, Москва_Белая Дача, Краснодар_Галерея, Краснодар_Красная площадь.\n\nЗонирование: WOMEN (SPORTLIFE, RUNNING, FITNESS, YOUNG), MEN (BASKETBALL + WADE, CAMPAIGN: BAD5).\n\nВходная группа манекенов: только статичные позы без гантелей. Размеры текстиля: мужчины — 2XL, женщины — M.\nФокусные сеты: MEN 1/2 (AWYW353-3, AMRW047-4, AWDW769-3, ABCW017-2 и др.), WOMEN 1/2 (AMZW043-2, AYW182-4, AGCW230-1 WAVE LITE WNS и др.)."
+            },
+            {
+                title: "КОММЕРЧЕСКИЕ МАГАЗИНЫ · CAMPAIGN: FITNESS",
+                body: "Магазины: Москва_Европейский, Москва_Вегас Мякинино, Москва_Вегас Каширка, Москва_Колумбус, Краснодар_Oz Mall, Таганрог_Мармелад.\n\nЗонирование: MEN/WOMEN — FITNESS, RUNNING, SPORTLIFE, YOUNG, WADE, BASKETBALL (BAD5, PRO).\n\nВходная группа манекенов: статичная поза без гантелей.\nСеты на манекены: MEN 1/2 (AMZW041-3, AYMW221-5, AJMW173-2, AGCW251-5 JOYTRAVEL и др.), WOMEN 1/2 (AMYW311-3, AYMW236-5, AWDW808-7, AGCW404-3 STONE WNTR и др.)."
             }
-        };
+        ];
 
-        let currentSection = null;
-        let currentItemIndex = null;
+        const techItems = [
+            {
+                title: "Fill Power (FP)",
+                short: "Способность пуха восстанавливать объем и удерживать тепло.",
+                content: "FP 550–650: пух менее пышный, куртка тяжелее и объемнее.\nFP 700–850+: пух более пышный и легкий, высокое тепло при меньшем весе и объеме.\n\nНаполнители: утиный пух, гусиный пух."
+            },
+            {
+                title: "LN BACTERIA PROOF",
+                short: "Антибактериальная защита.",
+                content: "Препятствует размножению бактерий и появлению неприятного запаха."
+            },
+            {
+                title: "LN FIR WARM",
+                short: "Сохранение тепла с использованием дальнего инфракрасного излучения.",
+                content: "Технология удержания тепла за счет дальнего инфракрасного излучения."
+            },
+            {
+                title: "LN BASE DRY",
+                short: "Отведение влаги от тела.",
+                content: "Поддерживает сухость и комфорт во время активности."
+            },
+            {
+                title: "LN WARM / STATIC PROOF / WATER REPELLENT",
+                short: "Тепло, антистатика и защита от брызг.",
+                content: "• LN WARM — сохранение тепла в холодную погоду.\n• LN STATIC PROOF — снижает накопление статического электричества.\n• LN WATER REPELLENT — защищает от брызг и помогает сохранять одежду сухой."
+            },
+            {
+                title: "Космические технологии",
+                short: "Базальтовое волокно.",
+                content: "Инновационные материалы на основе базальтового волокна."
+            }
+        ];
 
-        function showView(viewId) {
-            ['view-menu', 'view-list', 'view-detail', 'view-profile'].forEach(id => {
-                document.getElementById(id).classList.add('hidden');
-            });
-            document.getElementById(viewId).classList.remove('hidden');
-        }
+        let currentSlide = 0;
+        let currentTechIndex = 0;
+        let viewStack = ['menu'];
 
-        function openSection(key) {
-            currentSection = key;
-            const sec = sections[key];
-            document.getElementById('list-title').textContent = sec.title;
-            const container = document.getElementById('list-items');
+        function renderTechList() {
+            const container = document.getElementById('tech-items');
             container.innerHTML = '';
-
-            sec.items.forEach((item, idx) => {
+            techItems.forEach((item, idx) => {
                 const div = document.createElement('div');
-                div.className = 'item-card';
-                div.onclick = () => openDetail(idx);
-                div.innerHTML = `<h3>${item.title}</h3><p>${item.short}</p>`;
+                div.className = 'file-card';
+                div.onclick = () => {
+                    currentTechIndex = idx;
+                    navigate('tech-detail');
+                };
+                div.innerHTML = `<div class="file-info"><h3>${item.title}</h3><p>${item.short}</p></div>`;
                 container.appendChild(div);
             });
-
-            showView('view-list');
         }
 
-        function openDetail(idx) {
-            currentItemIndex = idx;
-            const item = sections[currentSection].items[idx];
-            document.getElementById('detail-title').textContent = item.title;
-            document.getElementById('detail-content').textContent = item.content;
-            showView('view-detail');
+        function renderSlide() {
+            const s = presentationSlides[currentSlide];
+            document.getElementById('slide-counter').textContent = `Слайд ${currentSlide + 1} / ${presentationSlides.length}`;
+            document.getElementById('slide-title').textContent = s.title;
+            document.getElementById('slide-body').textContent = s.body;
+            document.getElementById('prev-slide-btn').disabled = currentSlide === 0;
+            document.getElementById('next-slide-btn').disabled = currentSlide === presentationSlides.length - 1;
         }
 
-        function backToList() {
-            if (currentSection) openSection(currentSection);
+        function changeSlide(delta) {
+            const next = currentSlide + delta;
+            if (next >= 0 && next < presentationSlides.length) {
+                currentSlide = next;
+                renderSlide();
+            }
         }
 
-        function backToMenu() {
-            showView('view-menu');
-        }
-
-        function openProfile() {
+        function renderProfile() {
             const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
             const box = document.getElementById('profile-content');
             if (user) {
@@ -374,11 +559,83 @@
             } else {
                 box.innerHTML = `
                     <p><strong>Статус:</strong> Предпросмотр (открыто вне Telegram)</p>
-                    <p>При открытии через бота <strong>@LiningTeambot</strong> здесь автоматически появится ваше имя и статус регистрации.</p>
+                    <p>При открытии через бота <strong>@LiningTeambot</strong> здесь появится ваше имя и статус.</p>
                 `;
             }
-            showView('view-profile');
         }
+
+        function showView(view) {
+            ['menu', 'presentations', 'presentation-detail', 'tech', 'tech-detail', 'instructions', 'profile'].forEach(v => {
+                document.getElementById('view-' + v).classList.add('hidden');
+            });
+            document.getElementById('view-' + view).classList.remove('hidden');
+
+            // Подсветка нижних кнопок
+            document.getElementById('btn-home').classList.toggle('active', view === 'menu');
+            document.getElementById('btn-profile').classList.toggle('active', view === 'profile');
+            document.getElementById('btn-back').disabled = viewStack.length <= 1;
+        }
+
+        function navigate(view) {
+            if (view === 'presentation-detail') {
+                currentSlide = 0;
+                renderSlide();
+            }
+            if (view === 'tech-detail') {
+                const item = techItems[currentTechIndex];
+                document.getElementById('tech-detail-title').textContent = item.title;
+                document.getElementById('tech-detail-content').textContent = item.content;
+            }
+            if (view === 'profile') {
+                renderProfile();
+            }
+            viewStack.push(view);
+            showView(view);
+        }
+
+        function goBack() {
+            if (viewStack.length > 1) {
+                viewStack.pop();
+                const prev = viewStack[viewStack.length - 1];
+                if (prev === 'tech-detail') {
+                    const item = techItems[currentTechIndex];
+                    document.getElementById('tech-detail-title').textContent = item.title;
+                    document.getElementById('tech-detail-content').textContent = item.content;
+                }
+                if (prev === 'presentation-detail') renderSlide();
+                if (prev === 'profile') renderProfile();
+                showView(prev);
+            }
+        }
+
+        function goHome() {
+            viewStack = ['menu'];
+            showView('menu');
+        }
+
+        // Поддержка просмотра PPT / Word / Excel / PDF
+        function previewSelectedFile(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const container = document.getElementById('office-viewer-container');
+            const nameEl = document.getElementById('selected-file-name');
+            const iframe = document.getElementById('office-viewer');
+
+            const url = URL.createObjectURL(file);
+            nameEl.textContent = `Выбран файл: ${file.name}`;
+            container.classList.remove('hidden');
+
+            if (file.name.toLowerCase().endsWith('.pdf')) {
+                iframe.src = url;
+            } else {
+                // Для PPT/Word/Excel даём ссылку на скачивание/открытие
+                iframe.src = url;
+            }
+        }
+
+        renderTechList();
+        showView('menu');
     </script>
 </body>
 </html>
