@@ -171,18 +171,12 @@
 
         .pdf-toolbar {
             display: flex;
-            justify-content: space-between;
+            justify-content: center;
             align-items: center;
             color: #111;
             font-size: 13px;
             font-weight: 700;
             padding: 0 4px;
-        }
-
-        .pdf-toolbar a {
-            color: var(--brand-red);
-            text-decoration: none;
-            font-size: 12px;
         }
 
         #pdf-pages-container {
@@ -229,7 +223,6 @@
             line-height: 1.6;
         }
 
-        /* Подвал растянут на всю ширину, без боковых и нижних дырок */
         .bottom-nav {
             position: fixed;
             bottom: 0;
@@ -321,7 +314,6 @@
             <div class="pdf-viewer-card">
                 <div class="pdf-toolbar">
                     <span id="pdf-page-info">Загрузка PDF...</span>
-                    <a href="./26Q4_SEASON_PRODUCT_RU.pdf" target="_blank">Оригинал ↗</a>
                 </div>
                 <div id="pdf-pages-container">
                     <div class="pdf-status">Загружаем страницы презентации...</div>
