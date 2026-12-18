@@ -199,10 +199,11 @@
         }
 
         .pdf-status {
-            color: #333;
+            color: #eee;
             font-size: 14px;
             text-align: center;
             padding: 20px;
+            line-height: 1.5;
         }
 
         .viewer-fallback {
@@ -297,19 +298,15 @@
             </button>
         </div>
 
+        <!-- СПИСОК ПРЕЗЕНТАЦИЙ (новые сверху) -->
         <div id="view-presentations" class="section-view hidden">
             <h2 class="section-title">Презентации по продукту</h2>
-            <div class="file-card" onclick="navigate('presentation-detail')">
-                <div class="file-icon">PDF</div>
-                <div class="file-info">
-                    <h3>26Q4 SEASON PRODUCT_RU.pdf</h3>
-                    <p>Q4 Season Product · Visual Merchandising · Winter 2026</p>
-                </div>
-            </div>
+            <div id="presentations-list" style="display:flex;flex-direction:column;gap:12px;"></div>
         </div>
 
+        <!-- ПРОСМОТР ПРЕЗЕНТАЦИИ -->
         <div id="view-presentation-detail" class="section-view hidden">
-            <h2 class="section-title">Q4 SEASON PRODUCT</h2>
+            <h2 class="section-title" id="presentation-view-title"></h2>
 
             <div class="pdf-viewer-card">
                 <div class="pdf-toolbar">
@@ -361,6 +358,26 @@
         tg.ready();
         tg.expand();
 
+        // Презентации: порядок — новые сверху (1. Стефан Карри, 2. 26Q4, 3. 26Q3)
+        const presentations = [
+            {
+                title: "Стефан Карри",
+                subtitle: "Подборка по линейке Стефана Карри",
+                file: "stephen_curry.pdf"
+            },
+            {
+                title: "26Q4 SEASON PRODUCT",
+                subtitle: "Q4 Season Product · Visual Merchandising · Winter 2026",
+                file: "26Q4_SEASON_PRODUCT_RU.pdf"
+            },
+            {
+                title: "26Q3 ТРЕНИНГ ПО ПРОДУКТУ",
+                subtitle: "Outdoor, Running, Basket, BAD5, Fitness",
+                file: "26Q3_training_material_Outdoor,_Running,_Basket,_BAD5,_Fitness.pdf",
+                fallbackFile: "26Q3_training_material.pdf"
+            }
+        ];
+
         const techItems = [
             {
                 title: "Fill Power (FP)",
@@ -395,9 +412,31 @@
         ];
 
         let currentTechIndex = 0;
-        let viewStack = ['menu'];
-        let pdfLoaded = false;
+        let currentPresentationIndex = 0;
+        let loadedPdfKey = null;
         let pdfLoading = false;
+        let viewStack = ['menu'];
+
+        function renderPresentationsList() {
+            const container = document.getElementById('presentations-list');
+            container.innerHTML = '';
+            presentations.forEach((pres, idx) => {
+                const div = document.createElement('div');
+                div.className = 'file-card';
+                div.onclick = () => {
+                    currentPresentationIndex = idx;
+                    navigate('presentation-detail');
+                };
+                div.innerHTML = `
+                    <div class="file-icon">PDF</div>
+                    <div class="file-info">
+                        <h3>${pres.title}</h3>
+                        <p>${pres.subtitle}</p>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
 
         function renderTechList() {
             const container = document.getElementById('tech-items');
@@ -432,26 +471,59 @@
             }
         }
 
-        async function renderPdfInline() {
-            if (pdfLoaded || pdfLoading) return;
+        async function renderPdfInline(presIndex) {
+            const pres = presentations[presIndex];
+            const key = presIndex + '|' + pres.file;
+
+            if (loadedPdfKey === key || pdfLoading) return;
             pdfLoading = true;
+            loadedPdfKey = key;
 
             const container = document.getElementById('pdf-pages-container');
             const info = document.getElementById('pdf-page-info');
-            const pdfUrl = './26Q4_SEASON_PRODUCT_RU.pdf';
 
-            try {
-                if (!window.pdfjsLib) {
-                    throw new Error('PDF.js не загружен');
-                }
+            container.innerHTML = `<div class="pdf-status">Загружаем страницы презентации...</div>`;
+            info.textContent = 'Загрузка PDF...';
 
+            const candidates = [pres.file];
+            if (pres.fallbackFile) candidates.push(pres.fallbackFile);
+
+            let pdfDoc = null;
+            let usedUrl = null;
+
+            if (window.pdfjsLib) {
                 pdfjsLib.GlobalWorkerOptions.workerSrc =
                     'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            }
 
-                const loadingTask = pdfjsLib.getDocument(pdfUrl);
-                const pdfDoc = await loadingTask.promise;
+            for (const candidate of candidates) {
+                try {
+                    if (!window.pdfjsLib) throw new Error('PDF.js не загружен');
+                    const url = encodeURI('./' + candidate);
+                    const loadingTask = pdfjsLib.getDocument(url);
+                    pdfDoc = await loadingTask.promise;
+                    usedUrl = url;
+                    break;
+                } catch (e) {
+                    console.warn('Не удалось загрузить:', candidate, e);
+                }
+            }
+
+            if (!pdfDoc) {
+                info.textContent = 'Файл не найден';
+                container.innerHTML = `
+                    <div class="pdf-status">
+                        Файл презентации ещё не загружен на сервер.<br>
+                        Ожидается: <b>${pres.file}</b>
+                    </div>
+                `;
+                pdfLoading = false;
+                loadedPdfKey = null;
+                return;
+            }
+
+            try {
                 const totalPages = pdfDoc.numPages;
-
                 container.innerHTML = '';
                 info.textContent = `Страниц: ${totalPages}`;
 
@@ -480,13 +552,11 @@
                         viewport: viewport
                     }).promise;
                 }
-
-                pdfLoaded = true;
             } catch (err) {
-                console.error('Ошибка встроенного PDF:', err);
+                console.error('Ошибка рендера PDF:', err);
                 info.textContent = 'Резервный просмотр PDF';
                 container.innerHTML = `
-                    <iframe class="viewer-fallback" src="./26Q4_SEASON_PRODUCT_RU.pdf#toolbar=1"></iframe>
+                    <iframe class="viewer-fallback" src="${usedUrl}#toolbar=1"></iframe>
                 `;
             } finally {
                 pdfLoading = false;
@@ -504,7 +574,9 @@
             document.getElementById('btn-back').disabled = viewStack.length <= 1;
 
             if (view === 'presentation-detail') {
-                renderPdfInline();
+                const pres = presentations[currentPresentationIndex];
+                document.getElementById('presentation-view-title').textContent = pres.title;
+                renderPdfInline(currentPresentationIndex);
             }
         }
 
@@ -540,6 +612,7 @@
             showView('menu');
         }
 
+        renderPresentationsList();
         renderTechList();
         showView('menu');
     </script>
