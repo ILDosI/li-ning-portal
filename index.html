@@ -38,7 +38,6 @@
             padding-bottom: 86px;
         }
 
-        /* Анимации */
         @keyframes headerIn {
             from { opacity: 0; transform: translateY(-10px); }
             to   { opacity: 1; transform: translateY(0); }
@@ -132,7 +131,6 @@
             box-shadow: 0 2px 5px rgba(0,0,0,0.18);
         }
 
-        /* Каскадное появление кнопок при открытии главного экрана */
         #view-menu:not(.hidden) {
             animation: viewFadeUp var(--anim-med) var(--ease-out) backwards;
         }
@@ -390,13 +388,11 @@
             </button>
         </div>
 
-        <!-- СПИСОК ПРЕЗЕНТАЦИЙ (новые сверху) -->
         <div id="view-presentations" class="section-view hidden">
             <h2 class="section-title">Презентации по продукту</h2>
             <div id="presentations-list" style="display:flex;flex-direction:column;gap:12px;"></div>
         </div>
 
-        <!-- ПРОСМОТР ПРЕЗЕНТАЦИИ -->
         <div id="view-presentation-detail" class="section-view hidden">
             <h2 class="section-title" id="presentation-view-title"></h2>
 
@@ -450,7 +446,7 @@
         tg.ready();
         tg.expand();
 
-        // Презентации: порядок — новые сверху (1. Стефан Карри, 2. 26Q4, 3. 26Q3)
+        // Презентации: новые сверху
         const presentations = [
             {
                 title: "Стефан Карри",
@@ -505,9 +501,34 @@
 
         let currentTechIndex = 0;
         let currentPresentationIndex = 0;
+
+        // Защита от дублирования слайдов при быстром переключении презентаций
+        let pdfRenderId = 0;
+        let activeRenderTask = null;
         let loadedPdfKey = null;
         let pdfLoading = false;
+
         let viewStack = ['menu'];
+
+        function cancelActivePdfRender(clearIfLoading = true) {
+            const wasLoading = pdfLoading;
+            pdfRenderId++;
+
+            if (activeRenderTask) {
+                try { activeRenderTask.cancel(); } catch (e) {}
+                activeRenderTask = null;
+            }
+
+            pdfLoading = false;
+
+            if (clearIfLoading && wasLoading) {
+                loadedPdfKey = null;
+                const container = document.getElementById('pdf-pages-container');
+                const info = document.getElementById('pdf-page-info');
+                if (container) container.innerHTML = '';
+                if (info) info.textContent = 'Загрузка PDF...';
+            }
+        }
 
         function renderPresentationsList() {
             const container = document.getElementById('presentations-list');
@@ -566,13 +587,20 @@
         async function renderPdfInline(presIndex) {
             const pres = presentations[presIndex];
             const key = presIndex + '|' + pres.file;
-
-            if (loadedPdfKey === key || pdfLoading) return;
-            pdfLoading = true;
-            loadedPdfKey = key;
-
             const container = document.getElementById('pdf-pages-container');
             const info = document.getElementById('pdf-page-info');
+
+            // Если именно этот PDF уже полностью загружен и отрисован — оставляем как есть
+            if (loadedPdfKey === key && !pdfLoading && container.querySelector('canvas')) {
+                return;
+            }
+
+            // Отменяем предыдущий рендер (если он ещё шёл)
+            cancelActivePdfRender(false);
+
+            const token = ++pdfRenderId;
+            loadedPdfKey = key;
+            pdfLoading = true;
 
             container.innerHTML = `<div class="pdf-status">Загружаем страницы презентации...</div>`;
             info.textContent = 'Загрузка PDF...';
@@ -589,17 +617,22 @@
             }
 
             for (const candidate of candidates) {
+                if (token !== pdfRenderId) return;
                 try {
                     if (!window.pdfjsLib) throw new Error('PDF.js не загружен');
                     const url = encodeURI('./' + candidate);
                     const loadingTask = pdfjsLib.getDocument(url);
                     pdfDoc = await loadingTask.promise;
+                    if (token !== pdfRenderId) return;
                     usedUrl = url;
                     break;
                 } catch (e) {
+                    if (token !== pdfRenderId) return;
                     console.warn('Не удалось загрузить:', candidate, e);
                 }
             }
+
+            if (token !== pdfRenderId) return;
 
             if (!pdfDoc) {
                 info.textContent = 'Файл не найден';
@@ -620,9 +653,12 @@
                 info.textContent = `Страниц: ${totalPages}`;
 
                 for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
-                    const page = await pdfDoc.getPage(pageNum);
-                    const baseViewport = page.getViewport({ scale: 1 });
+                    if (token !== pdfRenderId) return;
 
+                    const page = await pdfDoc.getPage(pageNum);
+                    if (token !== pdfRenderId) return;
+
+                    const baseViewport = page.getViewport({ scale: 1 });
                     const containerWidth = Math.min(window.innerWidth - 64, 470);
                     const scale = containerWidth / baseViewport.width;
                     const dpr = window.devicePixelRatio || 2;
@@ -637,25 +673,40 @@
                     canvas.style.width = containerWidth + 'px';
                     canvas.style.height = (baseViewport.height * scale) + 'px';
 
-                    container.appendChild(canvas);
-
-                    await page.render({
+                    const renderTask = page.render({
                         canvasContext: context,
                         viewport: viewport
-                    }).promise;
+                    });
+                    activeRenderTask = renderTask;
+
+                    await renderTask.promise;
+                    activeRenderTask = null;
+
+                    // Если за время рендера уже начали другую презентацию — не добавляем старое
+                    if (token !== pdfRenderId) return;
+
+                    container.appendChild(canvas);
                 }
             } catch (err) {
+                if (token !== pdfRenderId) return;
                 console.error('Ошибка рендера PDF:', err);
                 info.textContent = 'Резервный просмотр PDF';
                 container.innerHTML = `
                     <iframe class="viewer-fallback" src="${usedUrl}#toolbar=1"></iframe>
                 `;
             } finally {
-                pdfLoading = false;
+                if (token === pdfRenderId) {
+                    pdfLoading = false;
+                }
             }
         }
 
         function showView(view) {
+            // Если уходим с экрана презентации, прерываем незавершённый рендер
+            if (view !== 'presentation-detail') {
+                cancelActivePdfRender(true);
+            }
+
             ['menu', 'presentations', 'presentation-detail', 'tech', 'tech-detail', 'instructions', 'profile'].forEach(v => {
                 document.getElementById('view-' + v).classList.add('hidden');
             });
