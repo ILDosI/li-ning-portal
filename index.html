@@ -32,14 +32,14 @@
             min-height: 100vh;
         }
 
-        /* Тёмный фон с едва заметными логотипами Li-Ning */
+        /* Тёмный фон: частая сетка из аккуратных надписей LI-NING под углом */
         body {
             display: flex;
             flex-direction: column;
             padding-bottom: 86px;
             background-color: #0a0a0a;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='210' height='160' viewBox='0 0 210 160'%3E%3Cg fill='%23ffffff' fill-opacity='0.07'%3E%3Cg transform='translate(15,12) rotate(-10)'%3E%3Cpath d='M15 18 C32 6, 62 6, 82 15 C65 17, 48 22, 32 29 C22 32, 10 23, 15 18 Z'/%3E%3Cpath d='M30 21 C45 13, 68 13, 90 20 C75 22, 58 26, 42 32 C34 34, 25 25, 30 21 Z'/%3E%3Ctext x='48' y='45' text-anchor='middle' font-family='Arial Black, Impact, sans-serif' font-weight='900' font-style='italic' font-size='13' letter-spacing='1.5'%3ELI-NING%3C/text%3E%3C/g%3E%3Cg transform='translate(115,88) rotate(-10)'%3E%3Cpath d='M15 18 C32 6, 62 6, 82 15 C65 17, 48 22, 32 29 C22 32, 10 23, 15 18 Z'/%3E%3Cpath d='M30 21 C45 13, 68 13, 90 20 C75 22, 58 26, 42 32 C34 34, 25 25, 30 21 Z'/%3E%3Ctext x='48' y='45' text-anchor='middle' font-family='Arial Black, Impact, sans-serif' font-weight='900' font-style='italic' font-size='13' letter-spacing='1.5'%3ELI-NING%3C/text%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-            background-size: 210px 160px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='84' viewBox='0 0 130 84'%3E%3Cg fill='%23ffffff' fill-opacity='0.06'%3E%3Ctext x='32' y='28' text-anchor='middle' font-family='Arial Black, Impact, sans-serif' font-weight='900' font-style='italic' font-size='9' letter-spacing='0.6' transform='rotate(-12, 32, 28)'%3ELI-NING%3C/text%3E%3Ctext x='97' y='70' text-anchor='middle' font-family='Arial Black, Impact, sans-serif' font-weight='900' font-style='italic' font-size='9' letter-spacing='0.6' transform='rotate(-12, 97, 70)'%3ELI-NING%3C/text%3E%3C/g%3E%3C/svg%3E");
+            background-size: 130px 84px;
         }
 
         @keyframes headerIn {
@@ -67,7 +67,6 @@
             to   { opacity: 1; transform: translateY(0) scale(1); }
         }
 
-        /* Острая шапка со свечением */
         header {
             background-color: var(--white);
             border-bottom: 4px solid var(--brand-red);
@@ -103,19 +102,21 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 32px;
+            gap: 28px;
             margin-top: 36px;
             width: 100%;
         }
 
-        /* Кнопка-параллелограмм с красной рамкой и свечением */
         .menu-btn {
             background-color: var(--white);
             color: var(--brand-red);
             border: 3px solid var(--brand-red);
-            padding: 18px 34px;
-            min-width: 235px;
-            max-width: 300px;
+            padding: 0 20px;
+            width: 270px;
+            height: 78px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             font-size: 17px;
             font-weight: 800;
             line-height: 1.25;
@@ -179,12 +180,10 @@
             text-shadow: 0 0 12px rgba(227, 6, 19, 0.6);
         }
 
-        /* Карточки без скруглений, острые, со свечением */
         .file-card {
             background-color: var(--white);
             color: #222;
             border: 2px solid var(--brand-red);
-            border-left: 8px solid var(--brand-red);
             padding: 16px;
             cursor: pointer;
             box-shadow: 0 0 12px rgba(227, 6, 19, 0.35);
@@ -257,7 +256,6 @@
             background-color: var(--white);
             padding: 12px;
             border: 2px solid var(--brand-red);
-            border-top: 6px solid var(--brand-red);
             box-shadow: 0 0 16px rgba(227, 6, 19, 0.4);
             display: flex;
             flex-direction: column;
@@ -312,13 +310,11 @@
             color: #222;
             padding: 20px;
             border: 2px solid var(--brand-red);
-            border-top: 6px solid var(--brand-red);
             box-shadow: 0 0 14px rgba(227, 6, 19, 0.35);
             font-size: 15px;
             line-height: 1.6;
         }
 
-        /* Подвал: острый, без скруглений, со свечением сверху */
         .bottom-nav {
             position: fixed;
             bottom: 0;
