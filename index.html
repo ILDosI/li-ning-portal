@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Li-Ning Team</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <!-- PDF.js для встроенного отображения PDF внутри приложения -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <style>
         :root {
@@ -32,10 +31,9 @@
         body {
             display: flex;
             flex-direction: column;
-            padding-bottom: 90px; /* запас под приподнятый подвал */
+            padding-bottom: 86px;
         }
 
-        /* Шапка */
         header {
             background-color: var(--white);
             border: 3px solid var(--brand-red);
@@ -59,7 +57,6 @@
             text-align: center;
         }
 
-        /* Основной контейнер */
         main {
             flex: 1;
             display: flex;
@@ -69,7 +66,6 @@
             width: 100%;
         }
 
-        /* Главное меню */
         .menu-buttons {
             display: flex;
             flex-direction: column;
@@ -101,7 +97,6 @@
             background-color: #f5f5f5;
         }
 
-        /* Внутренние экраны */
         .section-view {
             width: 100%;
             max-width: 520px;
@@ -118,7 +113,6 @@
             color: var(--white);
         }
 
-        /* Карточка файла */
         .file-card {
             background-color: var(--white);
             color: #222;
@@ -154,7 +148,6 @@
             color: #555;
         }
 
-        /* Текст "Тест" */
         .test-box {
             width: 100%;
             max-width: 500px;
@@ -165,7 +158,6 @@
             color: var(--white);
         }
 
-        /* Встроенный PDF-просмотрщик */
         .pdf-viewer-card {
             background-color: var(--white);
             border-radius: 12px;
@@ -227,59 +219,6 @@
             background: #f8f8f8;
         }
 
-        /* Слайды-обзор (доп. вкладка/переключатель) */
-        .slide-card {
-            background-color: var(--white);
-            color: #222;
-            border-radius: 10px;
-            padding: 16px;
-            border-top: 6px solid var(--brand-red);
-            box-shadow: 0 4px 14px rgba(0,0,0,0.25);
-        }
-
-        .slide-title {
-            font-size: 17px;
-            font-weight: 800;
-            color: #111;
-            margin: 0 0 8px 0;
-        }
-
-        .slide-body {
-            font-size: 14px;
-            line-height: 1.55;
-            color: #222;
-            white-space: pre-line;
-        }
-
-        /* Блок поддержки PPT/Word/Excel */
-        .upload-box {
-            background: #fff;
-            color: #111;
-            border-radius: 10px;
-            padding: 14px;
-            font-size: 13px;
-        }
-
-        .upload-label {
-            display: inline-block;
-            margin-top: 8px;
-            background: var(--brand-red);
-            color: #fff;
-            padding: 8px 14px;
-            border-radius: 6px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .file-support-note {
-            font-size: 12px;
-            color: #444;
-            margin-top: 6px;
-            line-height: 1.4;
-        }
-
-        /* Профиль */
         .profile-box {
             background-color: var(--white);
             color: #222;
@@ -290,21 +229,23 @@
             line-height: 1.6;
         }
 
-        /* НИЖНИЙ ПОДВАЛ — приподнят чуть выше */
+        /* Подвал растянут на всю ширину, без боковых и нижних дырок */
         .bottom-nav {
             position: fixed;
-            bottom: 10px;
-            left: 10px;
-            right: 10px;
-            height: 64px;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            height: 72px;
+            padding-bottom: env(safe-area-inset-bottom, 8px);
             background-color: var(--white);
-            border: 2px solid var(--brand-red);
-            border-radius: 14px;
+            border-top: 3px solid var(--brand-red);
+            border-radius: 14px 14px 0 0;
             display: flex;
             justify-content: space-around;
             align-items: center;
             z-index: 100;
-            box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+            box-shadow: 0 -4px 14px rgba(0,0,0,0.3);
         }
 
         .bottom-btn {
@@ -351,7 +292,6 @@
     </header>
 
     <main>
-        <!-- ГЛАВНОЕ МЕНЮ -->
         <div id="view-menu" class="menu-buttons">
             <button class="menu-btn" onclick="navigate('presentations')">
                 Презентации<br>по продукту
@@ -364,7 +304,6 @@
             </button>
         </div>
 
-        <!-- СПИСОК ПРЕЗЕНТАЦИЙ -->
         <div id="view-presentations" class="section-view hidden">
             <h2 class="section-title">Презентации по продукту</h2>
             <div class="file-card" onclick="navigate('presentation-detail')">
@@ -376,7 +315,6 @@
             </div>
         </div>
 
-        <!-- ВСТРОЕННЫЙ ПРОСМОТР PDF ВНУТРИ ПРИЛОЖЕНИЯ -->
         <div id="view-presentation-detail" class="section-view hidden">
             <h2 class="section-title">Q4 SEASON PRODUCT</h2>
 
@@ -389,25 +327,8 @@
                     <div class="pdf-status">Загружаем страницы презентации...</div>
                 </div>
             </div>
-
-            <!-- Дополнительно: выбор локальных PPT / Word / Excel / PDF -->
-            <div class="upload-box">
-                <strong>Другие файлы (PowerPoint, Word, Excel, PDF)</strong>
-                <div class="file-support-note">
-                    Поддерживаются форматы: <b>.ppt / .pptx</b>, <b>.doc / .docx</b>, <b>.xls / .xlsx</b>, <b>.pdf</b>.
-                </div>
-                <label class="upload-label">
-                    Выбрать файл с устройства
-                    <input type="file" accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx" style="display:none" onchange="previewSelectedFile(event)">
-                </label>
-                <div id="selected-file-preview" class="hidden" style="margin-top:12px;">
-                    <div id="selected-file-name" style="font-size:13px;font-weight:700;margin-bottom:6px;color:#111;"></div>
-                    <iframe id="selected-file-iframe" class="viewer-fallback" src=""></iframe>
-                </div>
-            </div>
         </div>
 
-        <!-- ТЕХНОЛОГИИ -->
         <div id="view-tech" class="section-view hidden">
             <h2 class="section-title">Технологии</h2>
             <div id="tech-items" style="display:flex;flex-direction:column;gap:12px;"></div>
@@ -418,19 +339,16 @@
             <div class="profile-box" id="tech-detail-content" style="white-space:pre-line;"></div>
         </div>
 
-        <!-- ИНСТРУКЦИИ = только текст "Тест" -->
         <div id="view-instructions" class="section-view hidden">
             <div class="test-box">Тест</div>
         </div>
 
-        <!-- ПРОФИЛЬ -->
         <div id="view-profile" class="section-view hidden">
             <h2 class="section-title">Профиль сотрудника</h2>
             <div class="profile-box" id="profile-content"></div>
         </div>
     </main>
 
-    <!-- НИЖНИЙ ПОДВАЛ -->
     <nav class="bottom-nav">
         <button class="bottom-btn" id="btn-back" onclick="goBack()">
             <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
@@ -522,7 +440,6 @@
             }
         }
 
-        /* Загрузка и рендер PDF через PDF.js */
         async function renderPdfInline() {
             if (pdfLoaded || pdfLoading) return;
             pdfLoading = true;
@@ -550,7 +467,6 @@
                     const page = await pdfDoc.getPage(pageNum);
                     const baseViewport = page.getViewport({ scale: 1 });
 
-                    // Ширина под экран (учитываем отступы и контейнер)
                     const containerWidth = Math.min(window.innerWidth - 64, 470);
                     const scale = containerWidth / baseViewport.width;
                     const dpr = window.devicePixelRatio || 2;
@@ -562,7 +478,6 @@
 
                     canvas.width = viewport.width;
                     canvas.height = viewport.height;
-                    // CSS-размеры
                     canvas.style.width = containerWidth + 'px';
                     canvas.style.height = (baseViewport.height * scale) + 'px';
 
@@ -578,27 +493,12 @@
             } catch (err) {
                 console.error('Ошибка встроенного PDF:', err);
                 info.textContent = 'Резервный просмотр PDF';
-                // Fallback: встроенный iframe
                 container.innerHTML = `
                     <iframe class="viewer-fallback" src="./26Q4_SEASON_PRODUCT_RU.pdf#toolbar=1"></iframe>
                 `;
             } finally {
                 pdfLoading = false;
             }
-        }
-
-        function previewSelectedFile(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-
-            const wrap = document.getElementById('selected-file-preview');
-            const nameEl = document.getElementById('selected-file-name');
-            const iframe = document.getElementById('selected-file-iframe');
-
-            const url = URL.createObjectURL(file);
-            nameEl.textContent = `Выбран файл: ${file.name}`;
-            iframe.src = url;
-            wrap.classList.remove('hidden');
         }
 
         function showView(view) {
