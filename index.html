@@ -12,6 +12,10 @@
             --bg-darker: #3a3a3a;
             --brand-red: #e30613;
             --white: #ffffff;
+
+            --anim-fast: 0.14s;
+            --anim-med: 0.24s;
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         * {
@@ -34,6 +38,32 @@
             padding-bottom: 86px;
         }
 
+        /* Анимации */
+        @keyframes headerIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes viewFadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes btnPopIn {
+            from { opacity: 0; transform: translateY(14px) scale(0.96); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateX(-8px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes pdfPageIn {
+            from { opacity: 0; transform: translateY(8px) scale(0.99); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
         header {
             background-color: var(--white);
             border: 3px solid var(--brand-red);
@@ -44,6 +74,7 @@
             align-items: center;
             justify-content: center;
             box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            animation: headerIn var(--anim-med) var(--ease-out) backwards;
         }
 
         .logo-text {
@@ -88,14 +119,31 @@
             line-height: 1.25;
             text-align: center;
             cursor: pointer;
-            transition: transform 0.1s, background-color 0.15s;
             box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition:
+                transform var(--anim-fast) var(--ease-out),
+                background-color var(--anim-fast) ease,
+                box-shadow var(--anim-fast) ease;
         }
 
         .menu-btn:active {
-            transform: scale(0.97);
-            background-color: #f5f5f5;
+            transform: scale(0.95);
+            background-color: #f2f2f2;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.18);
         }
+
+        /* Каскадное появление кнопок при открытии главного экрана */
+        #view-menu:not(.hidden) {
+            animation: viewFadeUp var(--anim-med) var(--ease-out) backwards;
+        }
+
+        #view-menu:not(.hidden) .menu-btn {
+            animation: btnPopIn var(--anim-med) var(--ease-out) backwards;
+        }
+
+        #view-menu:not(.hidden) .menu-btn:nth-child(1) { animation-delay: 0.03s; }
+        #view-menu:not(.hidden) .menu-btn:nth-child(2) { animation-delay: 0.08s; }
+        #view-menu:not(.hidden) .menu-btn:nth-child(3) { animation-delay: 0.13s; }
 
         .section-view {
             width: 100%;
@@ -103,6 +151,10 @@
             display: flex;
             flex-direction: column;
             gap: 14px;
+        }
+
+        .section-view:not(.hidden) {
+            animation: viewFadeUp var(--anim-med) var(--ease-out) backwards;
         }
 
         .section-title {
@@ -124,7 +176,28 @@
             display: flex;
             align-items: center;
             gap: 12px;
+            transition:
+                transform var(--anim-fast) var(--ease-out),
+                background-color var(--anim-fast) ease;
+            animation: cardIn var(--anim-med) var(--ease-out) backwards;
         }
+
+        .file-card:active {
+            transform: scale(0.975);
+            background-color: #f7f7f7;
+        }
+
+        #presentations-list .file-card:nth-child(1) { animation-delay: 0.02s; }
+        #presentations-list .file-card:nth-child(2) { animation-delay: 0.07s; }
+        #presentations-list .file-card:nth-child(3) { animation-delay: 0.12s; }
+        #presentations-list .file-card:nth-child(4) { animation-delay: 0.17s; }
+
+        #tech-items .file-card:nth-child(1) { animation-delay: 0.02s; }
+        #tech-items .file-card:nth-child(2) { animation-delay: 0.06s; }
+        #tech-items .file-card:nth-child(3) { animation-delay: 0.10s; }
+        #tech-items .file-card:nth-child(4) { animation-delay: 0.14s; }
+        #tech-items .file-card:nth-child(5) { animation-delay: 0.18s; }
+        #tech-items .file-card:nth-child(6) { animation-delay: 0.22s; }
 
         .file-icon {
             background: var(--brand-red);
@@ -196,6 +269,7 @@
             border-radius: 6px;
             background: #fff;
             box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            animation: pdfPageIn 0.22s var(--ease-out) backwards;
         }
 
         .pdf-status {
@@ -256,17 +330,27 @@
             cursor: pointer;
             padding: 6px 18px;
             border-radius: 8px;
+            transition: color var(--anim-fast) ease;
         }
 
         .bottom-btn svg {
             width: 24px;
             height: 24px;
             fill: currentColor;
+            transition: transform var(--anim-fast) var(--ease-out);
+        }
+
+        .bottom-btn:active svg {
+            transform: scale(0.85);
         }
 
         .bottom-btn:active,
         .bottom-btn.active {
             color: var(--brand-red);
+        }
+
+        .bottom-btn.active svg {
+            transform: translateY(-2px);
         }
 
         .bottom-btn:disabled {
@@ -276,6 +360,14 @@
 
         .hidden {
             display: none !important;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+            }
         }
     </style>
 </head>
