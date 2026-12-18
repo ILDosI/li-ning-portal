@@ -8,8 +8,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <style>
         :root {
-            --bg-dark: #474747;
-            --bg-darker: #3a3a3a;
+            --bg-dark: #0a0a0a;
+            --bg-panel: #161616;
             --brand-red: #e30613;
             --white: #ffffff;
 
@@ -32,10 +32,14 @@
             min-height: 100vh;
         }
 
+        /* Тёмный фон с едва заметными логотипами Li-Ning */
         body {
             display: flex;
             flex-direction: column;
             padding-bottom: 86px;
+            background-color: #0a0a0a;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='210' height='160' viewBox='0 0 210 160'%3E%3Cg fill='%23ffffff' fill-opacity='0.07'%3E%3Cg transform='translate(15,12) rotate(-10)'%3E%3Cpath d='M15 18 C32 6, 62 6, 82 15 C65 17, 48 22, 32 29 C22 32, 10 23, 15 18 Z'/%3E%3Cpath d='M30 21 C45 13, 68 13, 90 20 C75 22, 58 26, 42 32 C34 34, 25 25, 30 21 Z'/%3E%3Ctext x='48' y='45' text-anchor='middle' font-family='Arial Black, Impact, sans-serif' font-weight='900' font-style='italic' font-size='13' letter-spacing='1.5'%3ELI-NING%3C/text%3E%3C/g%3E%3Cg transform='translate(115,88) rotate(-10)'%3E%3Cpath d='M15 18 C32 6, 62 6, 82 15 C65 17, 48 22, 32 29 C22 32, 10 23, 15 18 Z'/%3E%3Cpath d='M30 21 C45 13, 68 13, 90 20 C75 22, 58 26, 42 32 C34 34, 25 25, 30 21 Z'/%3E%3Ctext x='48' y='45' text-anchor='middle' font-family='Arial Black, Impact, sans-serif' font-weight='900' font-style='italic' font-size='13' letter-spacing='1.5'%3ELI-NING%3C/text%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            background-size: 210px 160px;
         }
 
         @keyframes headerIn {
@@ -49,8 +53,8 @@
         }
 
         @keyframes btnPopIn {
-            from { opacity: 0; transform: translateY(14px) scale(0.96); }
-            to   { opacity: 1; transform: translateY(0) scale(1); }
+            from { opacity: 0; transform: translateY(14px) skewX(-20deg) scale(0.94); }
+            to   { opacity: 1; transform: translateY(0) skewX(-20deg) scale(1); }
         }
 
         @keyframes cardIn {
@@ -63,16 +67,15 @@
             to   { opacity: 1; transform: translateY(0) scale(1); }
         }
 
+        /* Острая шапка со свечением */
         header {
             background-color: var(--white);
-            border: 3px solid var(--brand-red);
-            border-top: none;
-            border-radius: 0 0 18px 18px;
+            border-bottom: 4px solid var(--brand-red);
             padding: 16px;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            box-shadow: 0 4px 22px rgba(227, 6, 19, 0.55);
             animation: headerIn var(--anim-med) var(--ease-out) backwards;
         }
 
@@ -92,7 +95,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 24px 16px 30px 16px;
+            padding: 30px 16px 30px 16px;
             width: 100%;
         }
 
@@ -100,35 +103,45 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 34px;
+            gap: 32px;
             margin-top: 36px;
             width: 100%;
         }
 
+        /* Кнопка-параллелограмм с красной рамкой и свечением */
         .menu-btn {
             background-color: var(--white);
             color: var(--brand-red);
-            border: 2px solid var(--brand-red);
-            border-radius: 6px;
-            padding: 14px 22px;
-            min-width: 215px;
-            max-width: 290px;
-            font-size: 16px;
-            font-weight: 700;
+            border: 3px solid var(--brand-red);
+            padding: 18px 34px;
+            min-width: 235px;
+            max-width: 300px;
+            font-size: 17px;
+            font-weight: 800;
             line-height: 1.25;
             text-align: center;
             cursor: pointer;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transform: skewX(-20deg);
+            box-shadow:
+                0 0 14px rgba(227, 6, 19, 0.65),
+                0 0 28px rgba(227, 6, 19, 0.3);
             transition:
                 transform var(--anim-fast) var(--ease-out),
                 background-color var(--anim-fast) ease,
                 box-shadow var(--anim-fast) ease;
         }
 
+        .menu-btn span {
+            display: inline-block;
+            transform: skewX(20deg);
+        }
+
         .menu-btn:active {
-            transform: scale(0.95);
-            background-color: #f2f2f2;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.18);
+            transform: skewX(-20deg) scale(0.95);
+            background-color: #f3f3f3;
+            box-shadow:
+                0 0 22px rgba(227, 6, 19, 0.95),
+                0 0 40px rgba(227, 6, 19, 0.45);
         }
 
         #view-menu:not(.hidden) {
@@ -140,8 +153,8 @@
         }
 
         #view-menu:not(.hidden) .menu-btn:nth-child(1) { animation-delay: 0.03s; }
-        #view-menu:not(.hidden) .menu-btn:nth-child(2) { animation-delay: 0.08s; }
-        #view-menu:not(.hidden) .menu-btn:nth-child(3) { animation-delay: 0.13s; }
+        #view-menu:not(.hidden) .menu-btn:nth-child(2) { animation-delay: 0.09s; }
+        #view-menu:not(.hidden) .menu-btn:nth-child(3) { animation-delay: 0.15s; }
 
         .section-view {
             width: 100%;
@@ -157,32 +170,38 @@
 
         .section-title {
             font-size: 20px;
-            font-weight: 800;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
             text-align: center;
             margin: 0 0 8px 0;
             color: var(--white);
+            text-shadow: 0 0 12px rgba(227, 6, 19, 0.6);
         }
 
+        /* Карточки без скруглений, острые, со свечением */
         .file-card {
             background-color: var(--white);
             color: #222;
-            border-left: 6px solid var(--brand-red);
-            border-radius: 8px;
+            border: 2px solid var(--brand-red);
+            border-left: 8px solid var(--brand-red);
             padding: 16px;
             cursor: pointer;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            box-shadow: 0 0 12px rgba(227, 6, 19, 0.35);
             display: flex;
             align-items: center;
             gap: 12px;
             transition:
                 transform var(--anim-fast) var(--ease-out),
-                background-color var(--anim-fast) ease;
+                background-color var(--anim-fast) ease,
+                box-shadow var(--anim-fast) ease;
             animation: cardIn var(--anim-med) var(--ease-out) backwards;
         }
 
         .file-card:active {
-            transform: scale(0.975);
+            transform: scale(0.97);
             background-color: #f7f7f7;
+            box-shadow: 0 0 20px rgba(227, 6, 19, 0.7);
         }
 
         #presentations-list .file-card:nth-child(1) { animation-delay: 0.02s; }
@@ -200,16 +219,18 @@
         .file-icon {
             background: var(--brand-red);
             color: var(--white);
-            font-weight: 800;
+            font-weight: 900;
             font-size: 12px;
             padding: 8px 10px;
-            border-radius: 6px;
             flex-shrink: 0;
+            transform: skewX(-12deg);
+            box-shadow: 0 0 8px rgba(227, 6, 19, 0.5);
         }
 
         .file-info h3 {
             margin: 0 0 4px 0;
             font-size: 15px;
+            font-weight: 800;
             color: #111;
         }
 
@@ -224,17 +245,20 @@
             max-width: 500px;
             margin-top: 60px;
             text-align: center;
-            font-size: 28px;
-            font-weight: 800;
+            font-size: 32px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
             color: var(--white);
+            text-shadow: 0 0 16px rgba(227, 6, 19, 0.75);
         }
 
         .pdf-viewer-card {
             background-color: var(--white);
-            border-radius: 12px;
             padding: 12px;
+            border: 2px solid var(--brand-red);
             border-top: 6px solid var(--brand-red);
-            box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+            box-shadow: 0 0 16px rgba(227, 6, 19, 0.4);
             display: flex;
             flex-direction: column;
             gap: 10px;
@@ -246,7 +270,7 @@
             align-items: center;
             color: #111;
             font-size: 13px;
-            font-weight: 700;
+            font-weight: 800;
             padding: 0 4px;
         }
 
@@ -254,9 +278,8 @@
             display: flex;
             flex-direction: column;
             gap: 10px;
-            background: #2f2f2f;
+            background: #111;
             padding: 8px;
-            border-radius: 8px;
             min-height: 220px;
         }
 
@@ -264,9 +287,8 @@
             width: 100%;
             height: auto;
             display: block;
-            border-radius: 6px;
             background: #fff;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
             animation: pdfPageIn 0.22s var(--ease-out) backwards;
         }
 
@@ -281,21 +303,22 @@
         .viewer-fallback {
             width: 100%;
             height: 480px;
-            border: 1px solid #ccc;
-            border-radius: 8px;
+            border: 1px solid #444;
             background: #f8f8f8;
         }
 
         .profile-box {
             background-color: var(--white);
             color: #222;
-            border-radius: 10px;
             padding: 20px;
-            border-top: 5px solid var(--brand-red);
+            border: 2px solid var(--brand-red);
+            border-top: 6px solid var(--brand-red);
+            box-shadow: 0 0 14px rgba(227, 6, 19, 0.35);
             font-size: 15px;
             line-height: 1.6;
         }
 
+        /* Подвал: острый, без скруглений, со свечением сверху */
         .bottom-nav {
             position: fixed;
             bottom: 0;
@@ -305,13 +328,12 @@
             height: 72px;
             padding-bottom: env(safe-area-inset-bottom, 8px);
             background-color: var(--white);
-            border-top: 3px solid var(--brand-red);
-            border-radius: 14px 14px 0 0;
+            border-top: 4px solid var(--brand-red);
             display: flex;
             justify-content: space-around;
             align-items: center;
             z-index: 100;
-            box-shadow: 0 -4px 14px rgba(0,0,0,0.3);
+            box-shadow: 0 -4px 20px rgba(227, 6, 19, 0.55);
         }
 
         .bottom-btn {
@@ -324,10 +346,9 @@
             justify-content: center;
             gap: 3px;
             font-size: 12px;
-            font-weight: 700;
+            font-weight: 800;
             cursor: pointer;
             padding: 6px 18px;
-            border-radius: 8px;
             transition: color var(--anim-fast) ease;
         }
 
@@ -378,13 +399,13 @@
     <main>
         <div id="view-menu" class="menu-buttons">
             <button class="menu-btn" onclick="navigate('presentations')">
-                Презентации<br>по продукту
+                <span>Презентации<br>по продукту</span>
             </button>
             <button class="menu-btn" onclick="navigate('tech')">
-                Технологии
+                <span>Технологии</span>
             </button>
             <button class="menu-btn" onclick="navigate('instructions')">
-                Инструкции
+                <span>Инструкции</span>
             </button>
         </div>
 
@@ -446,7 +467,6 @@
         tg.ready();
         tg.expand();
 
-        // Презентации: новые сверху
         const presentations = [
             {
                 title: "Стефан Карри",
@@ -502,7 +522,6 @@
         let currentTechIndex = 0;
         let currentPresentationIndex = 0;
 
-        // Защита от дублирования слайдов при быстром переключении презентаций
         let pdfRenderId = 0;
         let activeRenderTask = null;
         let loadedPdfKey = null;
@@ -590,12 +609,10 @@
             const container = document.getElementById('pdf-pages-container');
             const info = document.getElementById('pdf-page-info');
 
-            // Если именно этот PDF уже полностью загружен и отрисован — оставляем как есть
             if (loadedPdfKey === key && !pdfLoading && container.querySelector('canvas')) {
                 return;
             }
 
-            // Отменяем предыдущий рендер (если он ещё шёл)
             cancelActivePdfRender(false);
 
             const token = ++pdfRenderId;
@@ -682,7 +699,6 @@
                     await renderTask.promise;
                     activeRenderTask = null;
 
-                    // Если за время рендера уже начали другую презентацию — не добавляем старое
                     if (token !== pdfRenderId) return;
 
                     container.appendChild(canvas);
@@ -702,7 +718,6 @@
         }
 
         function showView(view) {
-            // Если уходим с экрана презентации, прерываем незавершённый рендер
             if (view !== 'presentation-detail') {
                 cancelActivePdfRender(true);
             }
