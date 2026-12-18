@@ -1,1 +1,763 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Li-Ning Team</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+        :root {
+            --bg-dark: #474747;
+            --bg-darker: #3a3a3a;
+            --brand-red: #e30613;
+            --white: #ffffff;
 
+            --anim-fast: 0.14s;
+            --anim-med: 0.24s;
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--white);
+            min-height: 100vh;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 86px;
+        }
+
+        @keyframes headerIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes viewFadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes btnPopIn {
+            from { opacity: 0; transform: translateY(14px) scale(0.96); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateX(-8px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes pdfPageIn {
+            from { opacity: 0; transform: translateY(8px) scale(0.99); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        header {
+            background-color: var(--white);
+            border: 3px solid var(--brand-red);
+            border-top: none;
+            border-radius: 0 0 18px 18px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            animation: headerIn var(--anim-med) var(--ease-out) backwards;
+        }
+
+        .logo-text {
+            color: var(--brand-red);
+            font-family: 'Arial Black', Impact, 'Segoe UI', sans-serif;
+            font-weight: 900;
+            font-style: italic;
+            font-size: 28px;
+            letter-spacing: 1px;
+            line-height: 1;
+            text-align: center;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 16px 30px 16px;
+            width: 100%;
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 34px;
+            margin-top: 36px;
+            width: 100%;
+        }
+
+        .menu-btn {
+            background-color: var(--white);
+            color: var(--brand-red);
+            border: 2px solid var(--brand-red);
+            border-radius: 6px;
+            padding: 14px 22px;
+            min-width: 215px;
+            max-width: 290px;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.25;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition:
+                transform var(--anim-fast) var(--ease-out),
+                background-color var(--anim-fast) ease,
+                box-shadow var(--anim-fast) ease;
+        }
+
+        .menu-btn:active {
+            transform: scale(0.95);
+            background-color: #f2f2f2;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.18);
+        }
+
+        #view-menu:not(.hidden) {
+            animation: viewFadeUp var(--anim-med) var(--ease-out) backwards;
+        }
+
+        #view-menu:not(.hidden) .menu-btn {
+            animation: btnPopIn var(--anim-med) var(--ease-out) backwards;
+        }
+
+        #view-menu:not(.hidden) .menu-btn:nth-child(1) { animation-delay: 0.03s; }
+        #view-menu:not(.hidden) .menu-btn:nth-child(2) { animation-delay: 0.08s; }
+        #view-menu:not(.hidden) .menu-btn:nth-child(3) { animation-delay: 0.13s; }
+
+        .section-view {
+            width: 100%;
+            max-width: 520px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .section-view:not(.hidden) {
+            animation: viewFadeUp var(--anim-med) var(--ease-out) backwards;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 800;
+            text-align: center;
+            margin: 0 0 8px 0;
+            color: var(--white);
+        }
+
+        .file-card {
+            background-color: var(--white);
+            color: #222;
+            border-left: 6px solid var(--brand-red);
+            border-radius: 8px;
+            padding: 16px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition:
+                transform var(--anim-fast) var(--ease-out),
+                background-color var(--anim-fast) ease;
+            animation: cardIn var(--anim-med) var(--ease-out) backwards;
+        }
+
+        .file-card:active {
+            transform: scale(0.975);
+            background-color: #f7f7f7;
+        }
+
+        #presentations-list .file-card:nth-child(1) { animation-delay: 0.02s; }
+        #presentations-list .file-card:nth-child(2) { animation-delay: 0.07s; }
+        #presentations-list .file-card:nth-child(3) { animation-delay: 0.12s; }
+        #presentations-list .file-card:nth-child(4) { animation-delay: 0.17s; }
+
+        #tech-items .file-card:nth-child(1) { animation-delay: 0.02s; }
+        #tech-items .file-card:nth-child(2) { animation-delay: 0.06s; }
+        #tech-items .file-card:nth-child(3) { animation-delay: 0.10s; }
+        #tech-items .file-card:nth-child(4) { animation-delay: 0.14s; }
+        #tech-items .file-card:nth-child(5) { animation-delay: 0.18s; }
+        #tech-items .file-card:nth-child(6) { animation-delay: 0.22s; }
+
+        .file-icon {
+            background: var(--brand-red);
+            color: var(--white);
+            font-weight: 800;
+            font-size: 12px;
+            padding: 8px 10px;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+
+        .file-info h3 {
+            margin: 0 0 4px 0;
+            font-size: 15px;
+            color: #111;
+        }
+
+        .file-info p {
+            margin: 0;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .test-box {
+            width: 100%;
+            max-width: 500px;
+            margin-top: 60px;
+            text-align: center;
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--white);
+        }
+
+        .pdf-viewer-card {
+            background-color: var(--white);
+            border-radius: 12px;
+            padding: 12px;
+            border-top: 6px solid var(--brand-red);
+            box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .pdf-toolbar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #111;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 0 4px;
+        }
+
+        #pdf-pages-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: #2f2f2f;
+            padding: 8px;
+            border-radius: 8px;
+            min-height: 220px;
+        }
+
+        .pdf-page-canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 6px;
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            animation: pdfPageIn 0.22s var(--ease-out) backwards;
+        }
+
+        .pdf-status {
+            color: #eee;
+            font-size: 14px;
+            text-align: center;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .viewer-fallback {
+            width: 100%;
+            height: 480px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background: #f8f8f8;
+        }
+
+        .profile-box {
+            background-color: var(--white);
+            color: #222;
+            border-radius: 10px;
+            padding: 20px;
+            border-top: 5px solid var(--brand-red);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            height: 72px;
+            padding-bottom: env(safe-area-inset-bottom, 8px);
+            background-color: var(--white);
+            border-top: 3px solid var(--brand-red);
+            border-radius: 14px 14px 0 0;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 100;
+            box-shadow: 0 -4px 14px rgba(0,0,0,0.3);
+        }
+
+        .bottom-btn {
+            background: none;
+            border: none;
+            color: #444;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 6px 18px;
+            border-radius: 8px;
+            transition: color var(--anim-fast) ease;
+        }
+
+        .bottom-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+            transition: transform var(--anim-fast) var(--ease-out);
+        }
+
+        .bottom-btn:active svg {
+            transform: scale(0.85);
+        }
+
+        .bottom-btn:active,
+        .bottom-btn.active {
+            color: var(--brand-red);
+        }
+
+        .bottom-btn.active svg {
+            transform: translateY(-2px);
+        }
+
+        .bottom-btn:disabled {
+            opacity: 0.35;
+            cursor: default;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-text">Li-Ning</div>
+    </header>
+
+    <main>
+        <div id="view-menu" class="menu-buttons">
+            <button class="menu-btn" onclick="navigate('presentations')">
+                Презентации<br>по продукту
+            </button>
+            <button class="menu-btn" onclick="navigate('tech')">
+                Технологии
+            </button>
+            <button class="menu-btn" onclick="navigate('instructions')">
+                Инструкции
+            </button>
+        </div>
+
+        <div id="view-presentations" class="section-view hidden">
+            <h2 class="section-title">Презентации по продукту</h2>
+            <div id="presentations-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </div>
+
+        <div id="view-presentation-detail" class="section-view hidden">
+            <h2 class="section-title" id="presentation-view-title"></h2>
+
+            <div class="pdf-viewer-card">
+                <div class="pdf-toolbar">
+                    <span id="pdf-page-info">Загрузка PDF...</span>
+                </div>
+                <div id="pdf-pages-container">
+                    <div class="pdf-status">Загружаем страницы презентации...</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-tech" class="section-view hidden">
+            <h2 class="section-title">Технологии</h2>
+            <div id="tech-items" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </div>
+
+        <div id="view-tech-detail" class="section-view hidden">
+            <h2 class="section-title" id="tech-detail-title"></h2>
+            <div class="profile-box" id="tech-detail-content" style="white-space:pre-line;"></div>
+        </div>
+
+        <div id="view-instructions" class="section-view hidden">
+            <div class="test-box">Тест</div>
+        </div>
+
+        <div id="view-profile" class="section-view hidden">
+            <h2 class="section-title">Профиль сотрудника</h2>
+            <div class="profile-box" id="profile-content"></div>
+        </div>
+    </main>
+
+    <nav class="bottom-nav">
+        <button class="bottom-btn" id="btn-back" onclick="goBack()">
+            <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+            Назад
+        </button>
+        <button class="bottom-btn" id="btn-home" onclick="goHome()">
+            <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            Домой
+        </button>
+        <button class="bottom-btn" id="btn-profile" onclick="navigate('profile')">
+            <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.33 0-10 1.67-10 5v2h20v-2c0-3.33-6.67-5-10-5z"/></svg>
+            Профиль
+        </button>
+    </nav>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+
+        // Презентации: новые сверху
+        const presentations = [
+            {
+                title: "Стефан Карри",
+                subtitle: "Подборка по линейке Стефана Карри",
+                file: "stephen_curry.pdf"
+            },
+            {
+                title: "26Q4 SEASON PRODUCT",
+                subtitle: "Q4 Season Product · Visual Merchandising · Winter 2026",
+                file: "26Q4_SEASON_PRODUCT_RU.pdf"
+            },
+            {
+                title: "26Q3 ТРЕНИНГ ПО ПРОДУКТУ",
+                subtitle: "Outdoor, Running, Basket, BAD5, Fitness",
+                file: "26Q3_training_material_Outdoor,_Running,_Basket,_BAD5,_Fitness.pdf",
+                fallbackFile: "26Q3_training_material.pdf"
+            }
+        ];
+
+        const techItems = [
+            {
+                title: "Fill Power (FP)",
+                short: "Способность пуха восстанавливать объем и удерживать тепло.",
+                content: "FP 550–650: пух менее пышный, куртка тяжелее и объемнее.\nFP 700–850+: пух более пышный и легкий, высокое тепло при меньшем весе и объеме.\n\nНаполнители: утиный пух, гусиный пух."
+            },
+            {
+                title: "LN BACTERIA PROOF",
+                short: "Антибактериальная защита.",
+                content: "Препятствует размножению бактерий и появлению неприятного запаха."
+            },
+            {
+                title: "LN FIR WARM",
+                short: "Сохранение тепла с использованием дальнего инфракрасного излучения.",
+                content: "Технология удержания тепла за счет дальнего инфракрасного излучения."
+            },
+            {
+                title: "LN BASE DRY",
+                short: "Отведение влаги от тела.",
+                content: "Поддерживает сухость и комфорт во время активности."
+            },
+            {
+                title: "LN WARM / STATIC PROOF / WATER REPELLENT",
+                short: "Тепло, антистатика и защита от брызг.",
+                content: "• LN WARM — сохранение тепла в холодную погоду.\n• LN STATIC PROOF — снижает накопление статического электричества.\n• LN WATER REPELLENT — защищает от брызг и помогает сохранять одежду сухой."
+            },
+            {
+                title: "Космические технологии",
+                short: "Базальтовое волокно.",
+                content: "Инновационные материалы на основе базальтового волокна."
+            }
+        ];
+
+        let currentTechIndex = 0;
+        let currentPresentationIndex = 0;
+
+        // Защита от дублирования слайдов при быстром переключении презентаций
+        let pdfRenderId = 0;
+        let activeRenderTask = null;
+        let loadedPdfKey = null;
+        let pdfLoading = false;
+
+        let viewStack = ['menu'];
+
+        function cancelActivePdfRender(clearIfLoading = true) {
+            const wasLoading = pdfLoading;
+            pdfRenderId++;
+
+            if (activeRenderTask) {
+                try { activeRenderTask.cancel(); } catch (e) {}
+                activeRenderTask = null;
+            }
+
+            pdfLoading = false;
+
+            if (clearIfLoading && wasLoading) {
+                loadedPdfKey = null;
+                const container = document.getElementById('pdf-pages-container');
+                const info = document.getElementById('pdf-page-info');
+                if (container) container.innerHTML = '';
+                if (info) info.textContent = 'Загрузка PDF...';
+            }
+        }
+
+        function renderPresentationsList() {
+            const container = document.getElementById('presentations-list');
+            container.innerHTML = '';
+            presentations.forEach((pres, idx) => {
+                const div = document.createElement('div');
+                div.className = 'file-card';
+                div.onclick = () => {
+                    currentPresentationIndex = idx;
+                    navigate('presentation-detail');
+                };
+                div.innerHTML = `
+                    <div class="file-icon">PDF</div>
+                    <div class="file-info">
+                        <h3>${pres.title}</h3>
+                        <p>${pres.subtitle}</p>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function renderTechList() {
+            const container = document.getElementById('tech-items');
+            container.innerHTML = '';
+            techItems.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = 'file-card';
+                div.onclick = () => {
+                    currentTechIndex = idx;
+                    navigate('tech-detail');
+                };
+                div.innerHTML = `<div class="file-info"><h3>${item.title}</h3><p>${item.short}</p></div>`;
+                container.appendChild(div);
+            });
+        }
+
+        function renderProfile() {
+            const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+            const box = document.getElementById('profile-content');
+            if (user) {
+                const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ');
+                box.innerHTML = `
+                    <p><strong>Статус:</strong> Зарегистрирован (Telegram)</p>
+                    <p><strong>Имя:</strong> ${fullName || 'Без имени'}</p>
+                    <p><strong>ID:</strong> ${user.id}</p>
+                `;
+            } else {
+                box.innerHTML = `
+                    <p><strong>Статус:</strong> Предпросмотр (открыто вне Telegram)</p>
+                    <p>При открытии через бота <strong>@LiningTeambot</strong> здесь появится ваше имя и статус.</p>
+                `;
+            }
+        }
+
+        async function renderPdfInline(presIndex) {
+            const pres = presentations[presIndex];
+            const key = presIndex + '|' + pres.file;
+            const container = document.getElementById('pdf-pages-container');
+            const info = document.getElementById('pdf-page-info');
+
+            // Если именно этот PDF уже полностью загружен и отрисован — оставляем как есть
+            if (loadedPdfKey === key && !pdfLoading && container.querySelector('canvas')) {
+                return;
+            }
+
+            // Отменяем предыдущий рендер (если он ещё шёл)
+            cancelActivePdfRender(false);
+
+            const token = ++pdfRenderId;
+            loadedPdfKey = key;
+            pdfLoading = true;
+
+            container.innerHTML = `<div class="pdf-status">Загружаем страницы презентации...</div>`;
+            info.textContent = 'Загрузка PDF...';
+
+            const candidates = [pres.file];
+            if (pres.fallbackFile) candidates.push(pres.fallbackFile);
+
+            let pdfDoc = null;
+            let usedUrl = null;
+
+            if (window.pdfjsLib) {
+                pdfjsLib.GlobalWorkerOptions.workerSrc =
+                    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            }
+
+            for (const candidate of candidates) {
+                if (token !== pdfRenderId) return;
+                try {
+                    if (!window.pdfjsLib) throw new Error('PDF.js не загружен');
+                    const url = encodeURI('./' + candidate);
+                    const loadingTask = pdfjsLib.getDocument(url);
+                    pdfDoc = await loadingTask.promise;
+                    if (token !== pdfRenderId) return;
+                    usedUrl = url;
+                    break;
+                } catch (e) {
+                    if (token !== pdfRenderId) return;
+                    console.warn('Не удалось загрузить:', candidate, e);
+                }
+            }
+
+            if (token !== pdfRenderId) return;
+
+            if (!pdfDoc) {
+                info.textContent = 'Файл не найден';
+                container.innerHTML = `
+                    <div class="pdf-status">
+                        Файл презентации ещё не загружен на сервер.<br>
+                        Ожидается: <b>${pres.file}</b>
+                    </div>
+                `;
+                pdfLoading = false;
+                loadedPdfKey = null;
+                return;
+            }
+
+            try {
+                const totalPages = pdfDoc.numPages;
+                container.innerHTML = '';
+                info.textContent = `Страниц: ${totalPages}`;
+
+                for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+                    if (token !== pdfRenderId) return;
+
+                    const page = await pdfDoc.getPage(pageNum);
+                    if (token !== pdfRenderId) return;
+
+                    const baseViewport = page.getViewport({ scale: 1 });
+                    const containerWidth = Math.min(window.innerWidth - 64, 470);
+                    const scale = containerWidth / baseViewport.width;
+                    const dpr = window.devicePixelRatio || 2;
+                    const viewport = page.getViewport({ scale: scale * dpr });
+
+                    const canvas = document.createElement('canvas');
+                    canvas.className = 'pdf-page-canvas';
+                    const context = canvas.getContext('2d');
+
+                    canvas.width = viewport.width;
+                    canvas.height = viewport.height;
+                    canvas.style.width = containerWidth + 'px';
+                    canvas.style.height = (baseViewport.height * scale) + 'px';
+
+                    const renderTask = page.render({
+                        canvasContext: context,
+                        viewport: viewport
+                    });
+                    activeRenderTask = renderTask;
+
+                    await renderTask.promise;
+                    activeRenderTask = null;
+
+                    // Если за время рендера уже начали другую презентацию — не добавляем старое
+                    if (token !== pdfRenderId) return;
+
+                    container.appendChild(canvas);
+                }
+            } catch (err) {
+                if (token !== pdfRenderId) return;
+                console.error('Ошибка рендера PDF:', err);
+                info.textContent = 'Резервный просмотр PDF';
+                container.innerHTML = `
+                    <iframe class="viewer-fallback" src="${usedUrl}#toolbar=1"></iframe>
+                `;
+            } finally {
+                if (token === pdfRenderId) {
+                    pdfLoading = false;
+                }
+            }
+        }
+
+        function showView(view) {
+            // Если уходим с экрана презентации, прерываем незавершённый рендер
+            if (view !== 'presentation-detail') {
+                cancelActivePdfRender(true);
+            }
+
+            ['menu', 'presentations', 'presentation-detail', 'tech', 'tech-detail', 'instructions', 'profile'].forEach(v => {
+                document.getElementById('view-' + v).classList.add('hidden');
+            });
+            document.getElementById('view-' + view).classList.remove('hidden');
+
+            document.getElementById('btn-home').classList.toggle('active', view === 'menu');
+            document.getElementById('btn-profile').classList.toggle('active', view === 'profile');
+            document.getElementById('btn-back').disabled = viewStack.length <= 1;
+
+            if (view === 'presentation-detail') {
+                const pres = presentations[currentPresentationIndex];
+                document.getElementById('presentation-view-title').textContent = pres.title;
+                renderPdfInline(currentPresentationIndex);
+            }
+        }
+
+        function navigate(view) {
+            if (view === 'tech-detail') {
+                const item = techItems[currentTechIndex];
+                document.getElementById('tech-detail-title').textContent = item.title;
+                document.getElementById('tech-detail-content').textContent = item.content;
+            }
+            if (view === 'profile') {
+                renderProfile();
+            }
+            viewStack.push(view);
+            showView(view);
+        }
+
+        function goBack() {
+            if (viewStack.length > 1) {
+                viewStack.pop();
+                const prev = viewStack[viewStack.length - 1];
+                if (prev === 'tech-detail') {
+                    const item = techItems[currentTechIndex];
+                    document.getElementById('tech-detail-title').textContent = item.title;
+                    document.getElementById('tech-detail-content').textContent = item.content;
+                }
+                if (prev === 'profile') renderProfile();
+                showView(prev);
+            }
+        }
+
+        function goHome() {
+            viewStack = ['menu'];
+            showView('menu');
+        }
+
+        renderPresentationsList();
+        renderTechList();
+        showView('menu');
+    </script>
+</body>
+</html>
