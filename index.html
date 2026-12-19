@@ -83,6 +83,9 @@
             width: 100%;
             padding: 0 12px;
             margin-top: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
         }
         #tech-search {
             width: 100%;
@@ -95,6 +98,108 @@
             outline: none;
             box-shadow: 0 0 12px rgba(227, 6, 19, 0.35);
         }
+        .ocr-trigger-btn {
+            width: 100%;
+            padding: 12px 14px;
+            background: #111;
+            color: #fff;
+            border: 2px solid #e30613;
+            font-size: 14px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(227, 6, 19, 0.45);
+        }
+        .ocr-trigger-btn:active { background: #e30613; }
+
+        .ocr-panel {
+            width: calc(100% - 24px);
+            margin: 6px 12px 4px;
+            background: #fff;
+            color: #222;
+            border: 2px solid #e30613;
+            padding: 14px;
+            box-shadow: 0 0 14px rgba(227, 6, 19, 0.45);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .ocr-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .ocr-panel-header strong {
+            font-size: 14px;
+            text-transform: uppercase;
+            color: #e30613;
+            font-weight: 900;
+        }
+        .ocr-close-btn {
+            background: #111;
+            color: #fff;
+            border: 1px solid #e30613;
+            padding: 4px 10px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+        .ocr-status {
+            font-size: 13px;
+            font-weight: 700;
+            color: #333;
+        }
+        .ocr-preview-wrap img {
+            width: 100%;
+            max-height: 220px;
+            object-fit: contain;
+            border: 1px solid #ddd;
+            background: #f7f7f7;
+            display: block;
+        }
+        .ocr-block {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .ocr-block label {
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: #e30613;
+        }
+        .ocr-textarea {
+            width: 100%;
+            min-height: 64px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            background: #f9f9f9;
+            color: #111;
+            font-size: 14px;
+            line-height: 1.45;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .ocr-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .ocr-action-btn {
+            flex: 1;
+            min-width: 120px;
+            background: #111;
+            color: #fff;
+            border: 1px solid #e30613;
+            padding: 8px 10px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .ocr-action-btn:active { background: #e30613; }
+
         .tech-filters {
             display: flex;
             gap: 8px;
@@ -317,7 +422,33 @@
     <div id="view-tech" class="section-view hidden">
         <div class="tech-search-wrap">
             <input type="text" id="tech-search" placeholder="Поиск технологии..." oninput="filterTech()">
+            <button class="ocr-trigger-btn" onclick="startOcrFlow()">📷 Перевести бирку (中文 → RU)</button>
+            <input type="file" id="ocr-file-input" accept="image/*" capture="environment" style="display:none" onchange="handleOcrFile(event)">
         </div>
+
+        <div id="ocr-panel" class="ocr-panel hidden">
+            <div class="ocr-panel-header">
+                <strong>Распознавание бирки</strong>
+                <button class="ocr-close-btn" onclick="closeOcrPanel()">✕</button>
+            </div>
+            <div id="ocr-status" class="ocr-status">Ожидание фото...</div>
+            <div class="ocr-preview-wrap hidden" id="ocr-preview-wrap">
+                <img id="ocr-preview-img" alt="Превью бирки">
+            </div>
+            <div class="ocr-block hidden" id="ocr-source-block">
+                <label>Распознанный текст (оригинал)</label>
+                <div class="ocr-textarea" id="ocr-source-text"></div>
+            </div>
+            <div class="ocr-block hidden" id="ocr-result-block">
+                <label>Перевод на русский</label>
+                <div class="ocr-textarea" id="ocr-result-text"></div>
+            </div>
+            <div class="ocr-actions hidden" id="ocr-actions">
+                <button class="ocr-action-btn" onclick="copyOcrTranslation()">Скопировать перевод</button>
+                <button class="ocr-action-btn" onclick="startOcrFlow()">Сфотографировать ещё</button>
+            </div>
+        </div>
+
         <div class="tech-filters" id="tech-filters"></div>
         <div class="tech-list" id="tech-list"></div>
     </div>
@@ -491,6 +622,7 @@
     var viewStack = ['menu'];
     var activeTechCategory = 'Все';
     var techSearchQuery = '';
+    var lastOcrTranslation = '';
 
     function getTg() {
         try {
@@ -553,6 +685,7 @@
         }
     }
 
+    /* ===== ТЕХНОЛОГИИ ===== */
     function initTechFilters() {
         var filtersEl = document.getElementById('tech-filters');
         if (!filtersEl || !window.TECHNOLOGIES) return;
@@ -627,6 +760,259 @@
         }
     }
 
+    /* ===== ПЕРЕВОД БИРКИ (OCR + ПЕРЕВОД) ===== */
+    var ocrWorker = null;
+
+    function setOcrStatus(text) {
+        var el = document.getElementById('ocr-status');
+        if (el) el.textContent = text;
+    }
+
+    function showOcrPanel() {
+        var p = document.getElementById('ocr-panel');
+        if (p) p.classList.remove('hidden');
+    }
+
+    function closeOcrPanel() {
+        var p = document.getElementById('ocr-panel');
+        if (p) p.classList.add('hidden');
+    }
+
+    function startOcrFlow() {
+        showOcrPanel();
+        var input = document.getElementById('ocr-file-input');
+        if (input) {
+            input.value = '';
+            input.click();
+        }
+    }
+
+    function loadScriptOnce(src) {
+        return new Promise(function(resolve, reject) {
+            var existing = document.querySelector('script[data-ocr-src="' + src + '"]');
+            if (existing && window.Tesseract) { resolve(window.Tesseract); return; }
+            var s = document.createElement('script');
+            s.src = src;
+            s.async = true;
+            s.setAttribute('data-ocr-src', src);
+            s.onload = function() {
+                if (window.Tesseract) resolve(window.Tesseract);
+                else reject(new Error('Tesseract не загрузился'));
+            };
+            s.onerror = function() { reject(new Error('Ошибка загрузки Tesseract')); };
+            document.head.appendChild(s);
+        });
+    }
+
+    function loadTesseract() {
+        if (window.Tesseract) return Promise.resolve(window.Tesseract);
+        var urls = [
+            'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',
+            'https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js'
+        ];
+        return loadScriptOnce(urls[0]).catch(function() {
+            return loadScriptOnce(urls[1]);
+        });
+    }
+
+    function preprocessImage(file) {
+        return new Promise(function(resolve, reject) {
+            var img = new Image();
+            var url = URL.createObjectURL(file);
+            img.onload = function() {
+                URL.revokeObjectURL(url);
+                var maxSide = 1600;
+                var w = img.width;
+                var h = img.height;
+                var scale = 1;
+
+                if (Math.max(w, h) > maxSide) {
+                    scale = maxSide / Math.max(w, h);
+                } else if (Math.max(w, h) < 900) {
+                    scale = 900 / Math.max(w, h);
+                }
+
+                var cw = Math.round(w * scale);
+                var ch = Math.round(h * scale);
+
+                var canvas = document.createElement('canvas');
+                canvas.width = cw;
+                canvas.height = ch;
+                var ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, cw, ch);
+
+                try {
+                    var imgData = ctx.getImageData(0, 0, cw, ch);
+                    var d = imgData.data;
+                    var sum = 0;
+                    for (var i = 0; i < d.length; i += 4) {
+                        var gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                        sum += gray;
+                    }
+                    var avg = sum / (d.length / 4);
+                    var invert = avg < 120;
+
+                    for (var j = 0; j < d.length; j += 4) {
+                        var g = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2];
+                        if (invert) g = 255 - g;
+                        d[j] = g;
+                        d[j + 1] = g;
+                        d[j + 2] = g;
+                    }
+                    ctx.putImageData(imgData, 0, 0);
+                } catch (e) {}
+
+                resolve(canvas);
+            };
+            img.onerror = function() {
+                URL.revokeObjectURL(url);
+                reject(new Error('Не удалось открыть изображение'));
+            };
+            img.src = url;
+        });
+    }
+
+    function translateText(text) {
+        var clean = text.replace(/\s+/g, ' ').trim();
+        if (!clean) return Promise.resolve('');
+
+        function viaGoogle(chunk) {
+            var url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ru&dt=t&q=' + encodeURIComponent(chunk);
+            return fetch(url).then(function(r) { return r.json(); }).then(function(data) {
+                if (data && data[0] && data[0].length) {
+                    return data[0].map(function(item) { return item[0]; }).join('');
+                }
+                throw new Error('Пустой ответ Google');
+            });
+        }
+
+        function viaMyMemory(chunk) {
+            var url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(chunk.slice(0, 450)) + '&langpair=zh-CN|ru';
+            return fetch(url).then(function(r) { return r.json(); }).then(function(data) {
+                if (data && data.responseData && data.responseData.translatedText) {
+                    return data.responseData.translatedText;
+                }
+                throw new Error('Ошибка MyMemory');
+            });
+        }
+
+        function translateChunk(chunk) {
+            return viaGoogle(chunk).catch(function() {
+                return viaMyMemory(chunk);
+            });
+        }
+
+        var chunks = [];
+        var maxLen = 700;
+        var rest = clean;
+        while (rest.length > 0) {
+            if (rest.length <= maxLen) {
+                chunks.push(rest);
+                break;
+            }
+            var cut = rest.lastIndexOf('.', maxLen);
+            if (cut < 200) cut = rest.lastIndexOf(' ', maxLen);
+            if (cut < 200) cut = maxLen;
+            chunks.push(rest.slice(0, cut + 1));
+            rest = rest.slice(cut + 1).trim();
+        }
+
+        return Promise.all(chunks.map(translateChunk)).then(function(parts) {
+            return parts.join('\n');
+        });
+    }
+
+    function handleOcrFile(event) {
+        var file = event.target.files && event.target.files[0];
+        if (!file) return;
+
+        showOcrPanel();
+        setOcrStatus('Обрабатываем фото...');
+
+        var previewWrap = document.getElementById('ocr-preview-wrap');
+        var previewImg = document.getElementById('ocr-preview-img');
+        var sourceBlock = document.getElementById('ocr-source-block');
+        var resultBlock = document.getElementById('ocr-result-block');
+        var actionsBlock = document.getElementById('ocr-actions');
+        var sourceTextEl = document.getElementById('ocr-source-text');
+        var resultTextEl = document.getElementById('ocr-result-text');
+
+        sourceBlock.classList.add('hidden');
+        resultBlock.classList.add('hidden');
+        actionsBlock.classList.add('hidden');
+        sourceTextEl.textContent = '';
+        resultTextEl.textContent = '';
+        lastOcrTranslation = '';
+
+        var previewUrl = URL.createObjectURL(file);
+        previewImg.src = previewUrl;
+        previewWrap.classList.remove('hidden');
+
+        preprocessImage(file).then(function(canvas) {
+            setOcrStatus('Загружаем модуль распознавания (первый раз может занять 10–20 сек)...');
+            return loadTesseract().then(function(Tesseract) {
+                setOcrStatus('Распознаём текст (中文 / ENG)...');
+                return Tesseract.createWorker('chi_sim+eng', 1, {
+                    logger: function(m) {
+                        if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
+                            setOcrStatus('Распознаём текст... ' + Math.round(m.progress * 100) + '%');
+                        }
+                    }
+                });
+            }).then(function(worker) {
+                ocrWorker = worker;
+                return worker.recognize(canvas).then(function(res) {
+                    var text = (res && res.data && res.data.text) ? res.data.text : '';
+                    return worker.terminate().then(function() {
+                        ocrWorker = null;
+                        return text;
+                    });
+                });
+            });
+        }).then(function(recognizedText) {
+            var cleaned = (recognizedText || '').replace(/[ \t]+\n/g, '\n').trim();
+            if (!cleaned) {
+                setOcrStatus('Текст не распознан. Попробуйте сфотографировать бирку ближе, ровнее и без бликов.');
+                return;
+            }
+            sourceBlock.classList.remove('hidden');
+            sourceTextEl.textContent = cleaned;
+
+            setOcrStatus('Переводим на русский...');
+            return translateText(cleaned).then(function(translated) {
+                resultBlock.classList.remove('hidden');
+                resultTextEl.textContent = translated || 'Перевод не получен';
+                lastOcrTranslation = translated || '';
+                actionsBlock.classList.remove('hidden');
+                setOcrStatus('Готово!');
+            });
+        }).catch(function(err) {
+            console.error('OCR error:', err);
+            setOcrStatus('Ошибка распознавания: ' + (err && err.message ? err.message : 'неизвестно'));
+            if (ocrWorker) {
+                try { ocrWorker.terminate(); } catch (e) {}
+                ocrWorker = null;
+            }
+        });
+    }
+
+    function copyOcrTranslation() {
+        var text = lastOcrTranslation || '';
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function() {
+                setOcrStatus('Перевод скопирован в буфер обмена.');
+            }).catch(function() {});
+        } else {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); setOcrStatus('Перевод скопирован.'); } catch (e) {}
+            document.body.removeChild(ta);
+        }
+    }
+
     function renderProfile() {
         var box = document.getElementById('profile-content');
         if (!box) return;
@@ -643,6 +1029,7 @@
         }
     }
 
+    /* ===== PDF ===== */
     function loadPdfJs() {
         if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
         if (pdfState.lib) return Promise.resolve(pdfState.lib);
@@ -982,6 +1369,10 @@
     window.resetPdfZoom = resetPdfZoom;
     window.tryNextExtension = tryNextExtension;
     window.filterTech = filterTech;
+    window.startOcrFlow = startOcrFlow;
+    window.handleOcrFile = handleOcrFile;
+    window.closeOcrPanel = closeOcrPanel;
+    window.copyOcrTranslation = copyOcrTranslation;
 
     initTelegram();
     renderPresentationsList();
