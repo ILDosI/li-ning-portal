@@ -158,31 +158,6 @@
             background: #f7f7f7;
             display: block;
         }
-        .ocr-block {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-        .ocr-block label {
-            font-size: 11px;
-            font-weight: 900;
-            text-transform: uppercase;
-            color: #e30613;
-        }
-        .ocr-textarea {
-            width: 100%;
-            max-height: 150px;
-            overflow-y: auto;
-            padding: 8px 10px;
-            border: 1px solid #ccc;
-            background: #f9f9f9;
-            color: #111;
-            font-size: 13px;
-            line-height: 1.4;
-            white-space: pre-wrap;
-            word-break: break-word;
-            -webkit-overflow-scrolling: touch;
-        }
         .ocr-match-card {
             border: 2px solid #e30613;
             padding: 12px;
@@ -459,13 +434,13 @@
     <div id="view-tech" class="section-view hidden">
         <div class="tech-search-wrap">
             <input type="text" id="tech-search" placeholder="Поиск технологии..." oninput="filterTech()">
-            <button class="ocr-trigger-btn" onclick="startOcrFlow()">📷 Распознать бирку (поиск технологии)</button>
+            <button class="ocr-trigger-btn" onclick="startOcrFlow()">📷 Найти технологию по фото бирки</button>
             <input type="file" id="ocr-file-input" accept="image/*" capture="environment" style="display:none" onchange="handleOcrFile(event)">
         </div>
 
         <div id="ocr-panel" class="ocr-panel hidden">
             <div class="ocr-panel-header">
-                <strong>Распознавание бирки</strong>
+                <strong>Поиск технологии по бирке</strong>
                 <button class="ocr-close-btn" onclick="closeOcrPanel()">✕</button>
             </div>
             <div id="ocr-status" class="ocr-status">Ожидание фото...</div>
@@ -481,16 +456,7 @@
                 <button class="ocr-action-btn" onclick="openMatchedTech()">Открыть карточку в списке</button>
             </div>
 
-            <div class="ocr-block hidden" id="ocr-source-block">
-                <label>Крупные надписи с бирки (распознано)</label>
-                <div class="ocr-textarea" id="ocr-source-text"></div>
-            </div>
-            <div class="ocr-block hidden" id="ocr-result-block">
-                <label>Перевод (если совпадение не найдено)</label>
-                <div class="ocr-textarea" id="ocr-result-text"></div>
-            </div>
             <div class="ocr-actions hidden" id="ocr-actions">
-                <button class="ocr-action-btn" onclick="copyOcrTranslation()">Скопировать перевод</button>
                 <button class="ocr-action-btn" onclick="startOcrFlow()">Сфотографировать ещё</button>
             </div>
         </div>
@@ -668,7 +634,6 @@
     var viewStack = ['menu'];
     var activeTechCategory = 'Все';
     var techSearchQuery = '';
-    var lastOcrTranslation = '';
     var matchedTechIndex = -1;
 
     function getTg() {
@@ -808,7 +773,7 @@
         }
     }
 
-    /* ===== OCR + ПОИСК ТЕХНОЛОГИИ ===== */
+    /* ===== ПОИСК ПО ФОТО БИРКИ ===== */
     var ocrWorker = null;
 
     function setOcrStatus(text) {
@@ -863,7 +828,6 @@
         });
     }
 
-    // Предобработка: центральная область, увеличение, grayscale + контраст
     function preprocessImage(file) {
         return new Promise(function(resolve, reject) {
             var img = new Image();
@@ -871,13 +835,11 @@
             img.onload = function() {
                 URL.revokeObjectURL(url);
 
-                // Центральная область 80% по ширине и высоте
                 var cropW = Math.round(img.width * 0.80);
                 var cropH = Math.round(img.height * 0.80);
                 var cropX = Math.round((img.width - cropW) / 2);
                 var cropY = Math.round((img.height - cropH) / 2);
 
-                // Увеличение (до 2.5x), но не больше 1800px по длинной стороне
                 var maxSide = 1800;
                 var baseMax = Math.max(cropW, cropH);
                 var scale = baseMax > maxSide ? maxSide / baseMax : 2.0;
@@ -928,7 +890,7 @@
         });
     }
 
-    // Очистка текста: оставляем только правдоподобные строки
+    // Очистка распознанного текста (оставляем правдоподобные строки)
     function cleanOcrText(raw) {
         if (!raw) return '';
         var lines = raw.split(/\r?\n/);
@@ -943,11 +905,8 @@
             if (usefulCount < 3) continue;
             if (totalNoSpace.length === 0) continue;
             if (usefulCount / totalNoSpace.length < 0.6) continue;
-
-            // Убираем повторяющиеся одиночные символы
             if (/^([A-Za-z])(\s*\1){3,}$/.test(line.replace(/\s+/g, ''))) continue;
 
-            // Оставляем только латиницу, цифры, пробелы и знаки + - .
             var cleanedLine = line.replace(/[^A-Za-z0-9\s\+\-\.]/g, ' ').replace(/\s+/g, ' ').trim();
             if (cleanedLine.length < 3) continue;
             good.push(cleanedLine);
@@ -955,7 +914,6 @@
         return good.join('\n');
     }
 
-    // Нечёткое сравнение строк (по словам) для поиска технологии
     function normalizeForMatch(s) {
         return (s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     }
@@ -976,10 +934,13 @@
         return prev[b.length];
     }
 
+    // Возвращает индекс лучшего совпадения или -1
     function findTechnologyByText(rawText) {
         if (!window.TECHNOLOGIES || !rawText) return -1;
 
         var normalizedText = normalizeForMatch(rawText);
+        var words = rawText.toUpperCase().split(/[^A-Z0-9]+/).filter(function(w) { return w.length >= 3; });
+
         var bestIdx = -1;
         var bestScore = 0;
 
@@ -994,78 +955,53 @@
                 var candidate = normalizeForMatch(names[n]);
                 if (!candidate || candidate.length < 3) continue;
 
-                // Прямое вхождение
+                // Точное вхождение — сразу возвращаем
                 if (normalizedText.indexOf(candidate) !== -1) {
                     return i;
                 }
 
-                // Нечёткое сравнение по скользящему окну той же длины
+                // Для очень коротких названий (BOOM, ARC, GCU...) — только точное вхождение, иначе пропускаем
+                if (candidate.length <= 4) continue;
+
+                // Нечёткое сравнение: ищем по словам и по скользящему окну
                 var L = candidate.length;
-                var maxDist = Math.max(1, Math.floor(L * 0.25));
+                var maxDist = Math.max(1, Math.floor(L * 0.2));
+                var bestLocal = 0;
+
+                // По словам
+                for (var w = 0; w < words.length; w++) {
+                    var word = words[w];
+                    var distW = levenshtein(word, candidate);
+                    if (word.length >= Math.floor(L * 0.7) && distW <= maxDist) {
+                        var scoreW = L - distW;
+                        if (scoreW > bestLocal) bestLocal = scoreW;
+                    }
+                }
+
+                // По скользящему окну (для склеенных строк)
                 for (var start = 0; start + L <= normalizedText.length; start++) {
                     var sub = normalizedText.substr(start, L);
                     var dist = levenshtein(sub, candidate);
                     if (dist <= maxDist) {
                         var score = L - dist;
-                        if (score > bestScore) {
-                            bestScore = score;
-                            bestIdx = i;
-                        }
+                        if (score > bestLocal) bestLocal = score;
                     }
                 }
+
+                if (bestLocal > bestScore) {
+                    bestScore = bestLocal;
+                    bestIdx = i;
+                }
             }
+        }
+
+        // Дополнительное условие: для надёжности сходство должно быть не меньше 70% длины лучшего совпадения
+        if (bestIdx >= 0) {
+            var tBest = window.TECHNOLOGIES[bestIdx];
+            var bestName = normalizeForMatch(tBest.title || '');
+            if (bestName.length > 0 && bestScore / bestName.length < 0.7) return -1;
         }
         return bestIdx;
-    }
-
-    function translateText(text) {
-        var clean = text.replace(/\s+/g, ' ').trim();
-        if (!clean) return Promise.resolve('');
-
-        function viaGoogle(chunk) {
-            var url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ru&dt=t&q=' + encodeURIComponent(chunk);
-            return fetch(url).then(function(r) { return r.json(); }).then(function(data) {
-                if (data && data[0] && data[0].length) {
-                    return data[0].map(function(item) { return item[0]; }).join('');
-                }
-                throw new Error('Пустой ответ Google');
-            });
-        }
-
-        function viaMyMemory(chunk) {
-            var url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(chunk.slice(0, 450)) + '&langpair=zh-CN|ru';
-            return fetch(url).then(function(r) { return r.json(); }).then(function(data) {
-                if (data && data.responseData && data.responseData.translatedText) {
-                    return data.responseData.translatedText;
-                }
-                throw new Error('Ошибка MyMemory');
-            });
-        }
-
-        function translateChunk(chunk) {
-            return viaGoogle(chunk).catch(function() {
-                return viaMyMemory(chunk);
-            });
-        }
-
-        var chunks = [];
-        var maxLen = 700;
-        var rest = clean;
-        while (rest.length > 0) {
-            if (rest.length <= maxLen) {
-                chunks.push(rest);
-                break;
-            }
-            var cut = rest.lastIndexOf('.', maxLen);
-            if (cut < 200) cut = rest.lastIndexOf(' ', maxLen);
-            if (cut < 200) cut = maxLen;
-            chunks.push(rest.slice(0, cut + 1));
-            rest = rest.slice(cut + 1).trim();
-        }
-
-        return Promise.all(chunks.map(translateChunk)).then(function(parts) {
-            return parts.join('\n');
-        });
     }
 
     function recognizeWithLanguage(Tesseract, canvas, lang, statusPrefix) {
@@ -1108,7 +1044,6 @@
     function openMatchedTech() {
         if (matchedTechIndex < 0 || !window.TECHNOLOGIES) return;
         var t = window.TECHNOLOGIES[matchedTechIndex];
-        // Прокрутим к карточке в списке и раскроем её
         closeOcrPanel();
         activeTechCategory = 'Все';
         techSearchQuery = '';
@@ -1137,19 +1072,10 @@
         var previewWrap = document.getElementById('ocr-preview-wrap');
         var previewImg = document.getElementById('ocr-preview-img');
         var matchBlock = document.getElementById('ocr-match-block');
-        var sourceBlock = document.getElementById('ocr-source-block');
-        var resultBlock = document.getElementById('ocr-result-block');
         var actionsBlock = document.getElementById('ocr-actions');
-        var sourceTextEl = document.getElementById('ocr-source-text');
-        var resultTextEl = document.getElementById('ocr-result-text');
 
         matchBlock.classList.add('hidden');
-        sourceBlock.classList.add('hidden');
-        resultBlock.classList.add('hidden');
         actionsBlock.classList.add('hidden');
-        sourceTextEl.textContent = '';
-        resultTextEl.textContent = '';
-        lastOcrTranslation = '';
         matchedTechIndex = -1;
 
         var previewUrl = URL.createObjectURL(file);
@@ -1164,31 +1090,16 @@
             });
         }).then(function(rawText) {
             var cleaned = cleanOcrText(rawText);
+            var found = cleaned ? findTechnologyByText(cleaned) : -1;
 
-            if (!cleaned) {
-                setOcrStatus('Не удалось разобрать надписи. Попробуйте сфотографировать бирку ближе, ровнее и без бликов.');
-                return;
-            }
-
-            sourceBlock.classList.remove('hidden');
-            sourceTextEl.textContent = cleaned;
-
-            var found = findTechnologyByText(cleaned);
             if (found >= 0) {
                 showMatchedTechnology(found);
                 setOcrStatus('Технология найдена: ' + window.TECHNOLOGIES[found].title);
                 actionsBlock.classList.remove('hidden');
-                return;
-            }
-
-            setOcrStatus('Совпадение не найдено. Переводим распознанный текст...');
-            return translateText(cleaned).then(function(translated) {
-                resultBlock.classList.remove('hidden');
-                resultTextEl.textContent = translated || 'Перевод не получен';
-                lastOcrTranslation = translated || '';
+            } else {
+                setOcrStatus('Технология не найдена. Сфотографируйте крупную латинскую надпись на бирке ближе и ровнее.');
                 actionsBlock.classList.remove('hidden');
-                setOcrStatus('Готово (точного совпадения нет).');
-            });
+            }
         }).catch(function(err) {
             console.error('OCR error:', err);
             setOcrStatus('Ошибка распознавания: ' + (err && err.message ? err.message : 'неизвестно'));
@@ -1197,23 +1108,6 @@
                 ocrWorker = null;
             }
         });
-    }
-
-    function copyOcrTranslation() {
-        var text = lastOcrTranslation || '';
-        if (!text) return;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(function() {
-                setOcrStatus('Перевод скопирован в буфер обмена.');
-            }).catch(function() {});
-        } else {
-            var ta = document.createElement('textarea');
-            ta.value = text;
-            document.body.appendChild(ta);
-            ta.select();
-            try { document.execCommand('copy'); setOcrStatus('Перевод скопирован.'); } catch (e) {}
-            document.body.removeChild(ta);
-        }
     }
 
     function renderProfile() {
@@ -1575,7 +1469,6 @@
     window.startOcrFlow = startOcrFlow;
     window.handleOcrFile = handleOcrFile;
     window.closeOcrPanel = closeOcrPanel;
-    window.copyOcrTranslation = copyOcrTranslation;
     window.openMatchedTech = openMatchedTech;
 
     initTelegram();
