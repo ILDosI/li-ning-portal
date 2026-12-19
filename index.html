@@ -128,14 +128,15 @@
             background: #111; padding: 8px; overflow: auto;
             -webkit-overflow-scrolling: touch;
             touch-action: pan-x pan-y;
-            min-height: 65vh;
+            min-height: 52vh;
+            max-height: 62vh;
         }
         .pdf-page-canvas {
             display: block; margin: 0 auto 10px; height: auto;
             background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
         }
         .pdf-status { color: #eee; font-size: 14px; text-align: center; padding: 20px; line-height: 1.5; }
-        .viewer-fallback { width: 100%; height: 70vh; border: 1px solid #444; background: #f8f8f8; display: block; }
+        .viewer-fallback { width: 100%; height: 60vh; border: 1px solid #444; background: #f8f8f8; display: block; }
         .profile-box, .history-card {
             background: #fff; color: #222; padding: 18px;
             border: 2px solid #e30613;
@@ -571,7 +572,10 @@
             var total = pdfDoc.numPages;
             container.innerHTML = '';
             pdfState.canvases = [];
-            pdfState.baseWidth = Math.max(240, (container.clientWidth || 320) - 16);
+
+            // Берём ширину экрана, а не контейнера (он может быть ещё не устоявшимся)
+            var screenWidth = Math.min(window.innerWidth - 32, 520);
+            pdfState.baseWidth = Math.max(240, screenWidth);
 
             var dpr = window.devicePixelRatio || 2;
             var targetWidth = Math.min(pdfState.baseWidth * 2.6 * dpr, 2400);
@@ -601,6 +605,7 @@
                     task.promise.then(function() {
                         pdfState.renderTask = null;
                         if (token !== pdfState.token) { resolve(); return; }
+                        canvas.style.width = (pdfState.baseWidth * pdfState.zoom) + 'px';
                         container.appendChild(canvas);
                         pdfState.canvases.push(canvas);
                         pageNum++;
@@ -641,37 +646,40 @@
         var zoomLabel = document.getElementById('pdf-zoom-label');
         if (zoomLabel) zoomLabel.textContent = '100%';
 
-        loadPdfJs().then(function(lib) {
-            if (token !== pdfState.token) return;
+        // Ждём кадр, чтобы контейнер получил финальные размеры
+        requestAnimationFrame(function() {
+            loadPdfJs().then(function(lib) {
+                if (token !== pdfState.token) return;
 
-            var candidates = [pres.file];
-            if (pres.fallbackFile) candidates.push(pres.fallbackFile);
-            var idx = 0;
+                var candidates = [pres.file];
+                if (pres.fallbackFile) candidates.push(pres.fallbackFile);
+                var idx = 0;
 
-            function tryLoad() {
-                if (idx >= candidates.length) {
-                    if (token !== pdfState.token) return;
-                    container.innerHTML = '<div class="pdf-status">Файл презентации ещё не загружен на сервер.<br>Ожидается: <b>' + pres.file + '</b></div>';
-                    return;
-                }
-                var candidate = candidates[idx++];
-                var url = encodeURI('./' + candidate);
-                lib.getDocument(url).promise.then(function(doc) {
-                    if (token !== pdfState.token) {
-                        try { doc.destroy(); } catch (e) {}
+                function tryLoad() {
+                    if (idx >= candidates.length) {
+                        if (token !== pdfState.token) return;
+                        container.innerHTML = '<div class="pdf-status">Файл презентации ещё не загружен на сервер.<br>Ожидается: <b>' + pres.file + '</b></div>';
                         return;
                     }
-                    pdfState.doc = doc;
-                    return renderAllPages(doc, token);
-                }).catch(function(err) {
-                    console.warn('Не удалось загрузить:', candidate, err);
-                    if (token !== pdfState.token) return;
-                    tryLoad();
-                });
-            }
-            tryLoad();
-        }).catch(function() {
-            showNativePdfFallback(pres);
+                    var candidate = candidates[idx++];
+                    var url = encodeURI('./' + candidate);
+                    lib.getDocument(url).promise.then(function(doc) {
+                        if (token !== pdfState.token) {
+                            try { doc.destroy(); } catch (e) {}
+                            return;
+                        }
+                        pdfState.doc = doc;
+                        return renderAllPages(doc, token);
+                    }).catch(function(err) {
+                        console.warn('Не удалось загрузить:', candidate, err);
+                        if (token !== pdfState.token) return;
+                        tryLoad();
+                    });
+                }
+                tryLoad();
+            }).catch(function() {
+                showNativePdfFallback(pres);
+            });
         });
     }
 
