@@ -61,11 +61,6 @@
             to   { opacity: 1; transform: translateX(0); }
         }
 
-        @keyframes pdfPageIn {
-            from { opacity: 0; transform: translateY(8px) scale(0.99); }
-            to   { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
         header {
             background-color: var(--white);
             border-bottom: 4px solid var(--brand-red);
@@ -245,6 +240,7 @@
             text-shadow: 0 0 16px rgba(227, 6, 19, 0.75);
         }
 
+        /* Просмотр PDF с масштабированием */
         .pdf-viewer-card {
             background-color: var(--white);
             padding: 12px;
@@ -257,21 +253,47 @@
 
         .pdf-toolbar {
             display: flex;
-            justify-content: center;
+            justify-content: space-between;
             align-items: center;
+            gap: 8px;
             color: #111;
             font-size: 13px;
             font-weight: 800;
             padding: 0 4px;
         }
 
+        .pdf-controls {
+            display: flex;
+            gap: 6px;
+        }
+
+        .pdf-control-btn {
+            background: #111;
+            color: #fff;
+            border: 1px solid var(--brand-red);
+            padding: 5px 10px;
+            font-size: 14px;
+            font-weight: 900;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .pdf-control-btn:active {
+            background: var(--brand-red);
+        }
+
         #pdf-pages-container {
             display: flex;
             flex-direction: column;
+            align-items: center;
             gap: 10px;
             background: #111;
             padding: 8px;
-            min-height: 220px;
+            min-height: 320px;
+            max-height: 70vh;
+            overflow: auto;
+            touch-action: pan-x pan-y pinch-zoom;
+            position: relative;
         }
 
         .pdf-page-canvas {
@@ -280,7 +302,6 @@
             display: block;
             background: #fff;
             box-shadow: 0 2px 10px rgba(0,0,0,0.5);
-            animation: pdfPageIn 0.22s var(--ease-out) backwards;
         }
 
         .pdf-status {
@@ -490,6 +511,11 @@
             <div class="pdf-viewer-card">
                 <div class="pdf-toolbar">
                     <span id="pdf-page-info">Загрузка PDF...</span>
+                    <div class="pdf-controls">
+                        <button class="pdf-control-btn" onclick="zoomPdf(-0.25)" title="Уменьшить">−</button>
+                        <button class="pdf-control-btn" onclick="resetPdfZoom()" title="Сбросить">1:1</button>
+                        <button class="pdf-control-btn" onclick="zoomPdf(0.25)" title="Увеличить">+</button>
+                    </div>
                 </div>
                 <div id="pdf-pages-container">
                     <div class="pdf-status">Загружаем страницы презентации...</div>
@@ -497,17 +523,14 @@
             </div>
         </div>
 
-        <!-- ТЕХНОЛОГИИ: только ТЕСТ -->
         <div id="view-tech" class="section-view hidden">
             <div class="test-box">Тест</div>
         </div>
 
-        <!-- ИНСТРУКЦИИ: только ТЕСТ -->
         <div id="view-instructions" class="section-view hidden">
             <div class="test-box">Тест</div>
         </div>
 
-        <!-- ИСТОРИЯ КОМПАНИИ -->
         <div id="view-history" class="section-view hidden">
             <div class="history-hero">
                 <h2>История компании</h2>
@@ -528,7 +551,6 @@
                 <p>Несмотря на отличительное упорство и настойчивость в достижении цели, многие считали Ли неуправляемым, непослушным, что и отталкивало от него спортивных чиновников. Только благодаря настоятельной протекции тренера и несомненной атлетической подготовке, Ли смог попасть в национальную сборную Китая по спортивной гимнастике в 1980 году. На тот момент ему было всего 17 лет и его профессиональная карьера только начиналась.</p>
             </div>
 
-            <!-- Фото 3 остаётся здесь -->
             <div class="history-media-slot hidden" id="history-media-3">
                 <img alt="Файл 3" onerror="tryNextExtension(this, 3)">
             </div>
@@ -591,12 +613,10 @@
                 <p><strong>2014–2016:</strong> Экологичная обувь Green in Black получила Germany iF Design Award. Проект LI-NING China 10K Road Racing League. Партнёрство с Danskin (профессиональный танцевальный и спортивный бренд США).</p>
             </div>
 
-            <!-- Фото 1: под блоком "Ключевые моменты в истории компании" -->
             <div class="history-media-slot hidden" id="history-media-1">
                 <img alt="Файл 1" onerror="tryNextExtension(this, 1)">
             </div>
 
-            <!-- Фото 2: прямо над блоком "Ключевые категории" -->
             <div class="history-media-slot hidden" id="history-media-2">
                 <img alt="Файл 2" onerror="tryNextExtension(this, 2)">
             </div>
@@ -610,7 +630,6 @@
                 <p><strong>Trend</strong> — одежда, вдохновлённая баскетболом (Профессиональный баскетбол, BadFive).</p>
             </div>
 
-            <!-- Фото 4 и 5: в самом низу -->
             <div class="history-media-slot hidden" id="history-media-4">
                 <img alt="Файл 4" onerror="tryNextExtension(this, 4)">
             </div>
@@ -661,264 +680,4 @@
                 title: "26Q3 ТРЕНИНГ ПО ПРОДУКТУ",
                 subtitle: "Outdoor, Running, Basket, BAD5, Fitness",
                 file: "26Q3_training_material_Outdoor,_Running,_Basket,_BAD5,_Fitness.pdf",
-                fallbackFile: "26Q3_training_material.pdf"
-            }
-        ];
-
-        const historyExtensions = ['jpg', 'jpeg', 'png', 'webp'];
-
-        function initHistoryMedia() {
-            for (let i = 1; i <= 5; i++) {
-                const slot = document.getElementById('history-media-' + i);
-                const img = slot ? slot.querySelector('img') : null;
-                if (!slot || !img) continue;
-                slot.classList.remove('hidden');
-                img.src = `./${i}.${historyExtensions[0]}`;
-            }
-        }
-
-        function tryNextExtension(imgEl, fileNumber) {
-            const currentExt = (imgEl.src.split('.').pop() || '').toLowerCase();
-            const idx = historyExtensions.indexOf(currentExt);
-            const nextIdx = idx + 1;
-
-            if (nextIdx < historyExtensions.length) {
-                imgEl.src = `./${fileNumber}.${historyExtensions[nextIdx]}`;
-            } else {
-                const slot = imgEl.closest('.history-media-slot');
-                if (slot) slot.classList.add('hidden');
-            }
-        }
-
-        let currentPresentationIndex = 0;
-        let pdfRenderId = 0;
-        let activeRenderTask = null;
-        let loadedPdfKey = null;
-        let pdfLoading = false;
-        let viewStack = ['menu'];
-
-        function cancelActivePdfRender(clearIfLoading = true) {
-            const wasLoading = pdfLoading;
-            pdfRenderId++;
-
-            if (activeRenderTask) {
-                try { activeRenderTask.cancel(); } catch (e) {}
-                activeRenderTask = null;
-            }
-
-            pdfLoading = false;
-
-            if (clearIfLoading && wasLoading) {
-                loadedPdfKey = null;
-                const container = document.getElementById('pdf-pages-container');
-                const info = document.getElementById('pdf-page-info');
-                if (container) container.innerHTML = '';
-                if (info) info.textContent = 'Загрузка PDF...';
-            }
-        }
-
-        function renderPresentationsList() {
-            const container = document.getElementById('presentations-list');
-            container.innerHTML = '';
-            presentations.forEach((pres, idx) => {
-                const div = document.createElement('div');
-                div.className = 'file-card';
-                div.onclick = () => {
-                    currentPresentationIndex = idx;
-                    navigate('presentation-detail');
-                };
-                div.innerHTML = `
-                    <div class="file-icon">PDF</div>
-                    <div class="file-info">
-                        <h3>${pres.title}</h3>
-                        <p>${pres.subtitle}</p>
-                    </div>
-                `;
-                container.appendChild(div);
-            });
-        }
-
-        function renderProfile() {
-            const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
-            const box = document.getElementById('profile-content');
-            if (user) {
-                const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ');
-                box.innerHTML = `
-                    <p><strong>Статус:</strong> Зарегистрирован (Telegram)</p>
-                    <p><strong>Имя:</strong> ${fullName || 'Без имени'}</p>
-                    <p><strong>ID:</strong> ${user.id}</p>
-                `;
-            } else {
-                box.innerHTML = `
-                    <p><strong>Статус:</strong> Предпросмотр (открыто вне Telegram)</p>
-                    <p>При открытии через бота <strong>@LiningTeambot</strong> здесь появится ваше имя и статус.</p>
-                `;
-            }
-        }
-
-        async function renderPdfInline(presIndex) {
-            const pres = presentations[presIndex];
-            const key = presIndex + '|' + pres.file;
-            const container = document.getElementById('pdf-pages-container');
-            const info = document.getElementById('pdf-page-info');
-
-            if (loadedPdfKey === key && !pdfLoading && container.querySelector('canvas')) {
-                return;
-            }
-
-            cancelActivePdfRender(false);
-
-            const token = ++pdfRenderId;
-            loadedPdfKey = key;
-            pdfLoading = true;
-
-            container.innerHTML = `<div class="pdf-status">Загружаем страницы презентации...</div>`;
-            info.textContent = 'Загрузка PDF...';
-
-            const candidates = [pres.file];
-            if (pres.fallbackFile) candidates.push(pres.fallbackFile);
-
-            let pdfDoc = null;
-            let usedUrl = null;
-
-            if (window.pdfjsLib) {
-                pdfjsLib.GlobalWorkerOptions.workerSrc =
-                    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-            }
-
-            for (const candidate of candidates) {
-                if (token !== pdfRenderId) return;
-                try {
-                    if (!window.pdfjsLib) throw new Error('PDF.js не загружен');
-                    const url = encodeURI('./' + candidate);
-                    const loadingTask = pdfjsLib.getDocument(url);
-                    pdfDoc = await loadingTask.promise;
-                    if (token !== pdfRenderId) return;
-                    usedUrl = url;
-                    break;
-                } catch (e) {
-                    if (token !== pdfRenderId) return;
-                    console.warn('Не удалось загрузить:', candidate, e);
-                }
-            }
-
-            if (token !== pdfRenderId) return;
-
-            if (!pdfDoc) {
-                info.textContent = 'Файл не найден';
-                container.innerHTML = `
-                    <div class="pdf-status">
-                        Файл презентации ещё не загружен на сервер.<br>
-                        Ожидается: <b>${pres.file}</b>
-                    </div>
-                `;
-                pdfLoading = false;
-                loadedPdfKey = null;
-                return;
-            }
-
-            try {
-                const totalPages = pdfDoc.numPages;
-                container.innerHTML = '';
-                info.textContent = `Страниц: ${totalPages}`;
-
-                for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
-                    if (token !== pdfRenderId) return;
-
-                    const page = await pdfDoc.getPage(pageNum);
-                    if (token !== pdfRenderId) return;
-
-                    const baseViewport = page.getViewport({ scale: 1 });
-                    const containerWidth = Math.min(window.innerWidth - 64, 470);
-                    const scale = containerWidth / baseViewport.width;
-                    const dpr = window.devicePixelRatio || 2;
-                    const viewport = page.getViewport({ scale: scale * dpr });
-
-                    const canvas = document.createElement('canvas');
-                    canvas.className = 'pdf-page-canvas';
-                    const context = canvas.getContext('2d');
-
-                    canvas.width = viewport.width;
-                    canvas.height = viewport.height;
-                    canvas.style.width = containerWidth + 'px';
-                    canvas.style.height = (baseViewport.height * scale) + 'px';
-
-                    const renderTask = page.render({
-                        canvasContext: context,
-                        viewport: viewport
-                    });
-                    activeRenderTask = renderTask;
-
-                    await renderTask.promise;
-                    activeRenderTask = null;
-
-                    if (token !== pdfRenderId) return;
-
-                    container.appendChild(canvas);
-                }
-            } catch (err) {
-                if (token !== pdfRenderId) return;
-                console.error('Ошибка рендера PDF:', err);
-                info.textContent = 'Резервный просмотр PDF';
-                container.innerHTML = `
-                    <iframe class="viewer-fallback" src="${usedUrl}#toolbar=1"></iframe>
-                `;
-            } finally {
-                if (token === pdfRenderId) {
-                    pdfLoading = false;
-                }
-            }
-        }
-
-        function showView(view) {
-            if (view !== 'presentation-detail') {
-                cancelActivePdfRender(true);
-            }
-
-            ['menu', 'presentations', 'presentation-detail', 'tech', 'instructions', 'history', 'profile'].forEach(v => {
-                const el = document.getElementById('view-' + v);
-                if (el) el.classList.add('hidden');
-            });
-
-            const target = document.getElementById('view-' + view);
-            if (target) target.classList.remove('hidden');
-
-            document.getElementById('btn-home').classList.toggle('active', view === 'menu');
-            document.getElementById('btn-profile').classList.toggle('active', view === 'profile');
-            document.getElementById('btn-back').disabled = viewStack.length <= 1;
-
-            if (view === 'presentation-detail') {
-                const pres = presentations[currentPresentationIndex];
-                document.getElementById('presentation-view-title').textContent = pres.title;
-                renderPdfInline(currentPresentationIndex);
-            }
-        }
-
-        function navigate(view) {
-            if (view === 'profile') {
-                renderProfile();
-            }
-            viewStack.push(view);
-            showView(view);
-        }
-
-        function goBack() {
-            if (viewStack.length > 1) {
-                viewStack.pop();
-                const prev = viewStack[viewStack.length - 1];
-                if (prev === 'profile') renderProfile();
-                showView(prev);
-            }
-        }
-
-        function goHome() {
-            viewStack = ['menu'];
-            showView('menu');
-        }
-
-        renderPresentationsList();
-        initHistoryMedia();
-        showView('menu');
-    </script>
-</body>
-</html>
+                fallbackFile
