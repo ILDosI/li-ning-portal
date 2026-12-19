@@ -13,316 +13,179 @@
             --anim-med: 0.24s;
             --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
         }
-
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
         html, body {
-            margin: 0;
-            padding: 0;
+            margin: 0; padding: 0;
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background: var(--bg-dark);
-            color: var(--white);
+            background: #0a0a0a; color: #fff;
             min-height: 100vh;
         }
-
         body {
-            display: flex;
-            flex-direction: column;
+            display: flex; flex-direction: column;
             padding-bottom: 86px;
             background-color: #0a0a0a;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='84' viewBox='0 0 130 84'%3E%3Cg fill='%23ffffff' fill-opacity='0.06'%3E%3Ctext x='32' y='28' text-anchor='middle' font-family='Arial Black, Impact, sans-serif' font-weight='900' font-style='italic' font-size='9' letter-spacing='0.6' transform='rotate(-12, 32, 28)'%3ELI-NING%3C/text%3E%3Ctext x='97' y='70' text-anchor='middle' font-family='Arial Black, Impact, sans-serif' font-weight='900' font-style='italic' font-size='9' letter-spacing='0.6' transform='rotate(-12, 97, 70)'%3ELI-NING%3C/text%3E%3C/g%3E%3C/svg%3E");
             background-size: 130px 84px;
         }
-
         @keyframes headerIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes viewFadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes btnPopIn { from { opacity: 0; transform: translateY(14px) skewX(-20deg) scale(0.94); } to { opacity: 1; transform: translateY(0) skewX(-20deg) scale(1); } }
         @keyframes cardIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
-
         header {
-            background: var(--white);
-            border-bottom: 4px solid var(--brand-red);
-            padding: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            background: #fff; border-bottom: 4px solid #e30613;
+            padding: 16px; display: flex; align-items: center; justify-content: center;
             box-shadow: 0 4px 22px rgba(227, 6, 19, 0.55);
-            animation: headerIn var(--anim-med) var(--ease-out) backwards;
+            animation: headerIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards;
         }
-
         .logo-text {
-            color: var(--brand-red);
+            color: #e30613;
             font-family: 'Arial Black', Impact, 'Segoe UI', sans-serif;
-            font-weight: 900;
-            font-style: italic;
-            font-size: 28px;
-            letter-spacing: 1px;
-            line-height: 1;
+            font-weight: 900; font-style: italic; font-size: 28px;
+            letter-spacing: 1px; line-height: 1;
         }
-
         main {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 26px 16px 30px;
-            width: 100%;
+            flex: 1; display: flex; flex-direction: column; align-items: center;
+            padding: 26px 16px 30px; width: 100%;
         }
-
         .menu-buttons {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 22px;
-            margin-top: 26px;
-            width: 100%;
+            display: flex; flex-direction: column; align-items: center;
+            gap: 22px; margin-top: 26px; width: 100%;
         }
-
         .menu-btn {
-            background: var(--white);
-            color: var(--brand-red);
-            border: 3px solid var(--brand-red);
-            padding: 0 16px;
-            width: 270px;
-            height: 72px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 16px;
-            font-weight: 800;
-            line-height: 1.2;
-            text-align: center;
-            cursor: pointer;
-            transform: skewX(-20deg);
+            background: #fff; color: #e30613; border: 3px solid #e30613;
+            padding: 0 16px; width: 270px; height: 72px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px; font-weight: 800; line-height: 1.2; text-align: center;
+            cursor: pointer; transform: skewX(-20deg);
             box-shadow: 0 0 14px rgba(227, 6, 19, 0.65), 0 0 28px rgba(227, 6, 19, 0.3);
-            transition: transform var(--anim-fast) var(--ease-out), background var(--anim-fast), box-shadow var(--anim-fast);
+            transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.14s, box-shadow 0.14s;
         }
-
         .menu-btn span { display: inline-block; transform: skewX(20deg); }
-
         .menu-btn:active {
             transform: skewX(-20deg) scale(0.95);
             background: #f3f3f3;
             box-shadow: 0 0 22px rgba(227, 6, 19, 0.95), 0 0 40px rgba(227, 6, 19, 0.45);
         }
-
-        #view-menu:not(.hidden) { animation: viewFadeUp var(--anim-med) var(--ease-out) backwards; }
-        #view-menu:not(.hidden) .menu-btn { animation: btnPopIn var(--anim-med) var(--ease-out) backwards; }
+        #view-menu:not(.hidden) { animation: viewFadeUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+        #view-menu:not(.hidden) .menu-btn { animation: btnPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
         #view-menu:not(.hidden) .menu-btn:nth-child(1) { animation-delay: 0.03s; }
         #view-menu:not(.hidden) .menu-btn:nth-child(2) { animation-delay: 0.08s; }
         #view-menu:not(.hidden) .menu-btn:nth-child(3) { animation-delay: 0.13s; }
         #view-menu:not(.hidden) .menu-btn:nth-child(4) { animation-delay: 0.18s; }
-
         .section-view {
-            width: 100%;
-            max-width: 520px;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
+            width: 100%; max-width: 520px;
+            display: flex; flex-direction: column; gap: 14px;
         }
-
-        .section-view:not(.hidden) { animation: viewFadeUp var(--anim-med) var(--ease-out) backwards; }
-
-        /* Просмотр презентации на всю ширину/высоту */
-        #view-presentation-detail {
-            max-width: none;
-            padding: 0;
-        }
-
+        .section-view:not(.hidden) { animation: viewFadeUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+        #view-presentation-detail { max-width: none; padding: 0; }
         .section-title {
-            font-size: 20px;
-            font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            text-align: center;
-            margin: 0 0 8px;
+            font-size: 20px; font-weight: 900; text-transform: uppercase;
+            letter-spacing: 0.5px; text-align: center; margin: 0 0 8px;
             text-shadow: 0 0 12px rgba(227, 6, 19, 0.6);
         }
-
         .file-card {
-            background: var(--white);
-            color: #222;
-            border: 2px solid var(--brand-red);
-            padding: 16px;
-            cursor: pointer;
+            background: #fff; color: #222; border: 2px solid #e30613;
+            padding: 16px; cursor: pointer;
             box-shadow: 0 0 12px rgba(227, 6, 19, 0.35);
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            transition: transform var(--anim-fast) var(--ease-out), background var(--anim-fast), box-shadow var(--anim-fast);
-            animation: cardIn var(--anim-med) var(--ease-out) backwards;
+            display: flex; align-items: center; gap: 12px;
+            transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.14s, box-shadow 0.14s;
+            animation: cardIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards;
         }
-
         .file-card:active { transform: scale(0.97); background: #f7f7f7; box-shadow: 0 0 20px rgba(227, 6, 19, 0.7); }
         #presentations-list .file-card:nth-child(1) { animation-delay: 0.02s; }
         #presentations-list .file-card:nth-child(2) { animation-delay: 0.07s; }
         #presentations-list .file-card:nth-child(3) { animation-delay: 0.12s; }
         #presentations-list .file-card:nth-child(4) { animation-delay: 0.17s; }
-
         .file-icon {
-            background: var(--brand-red);
-            color: var(--white);
-            font-weight: 900;
-            font-size: 12px;
-            padding: 8px 10px;
-            flex-shrink: 0;
-            transform: skewX(-12deg);
+            background: #e30613; color: #fff; font-weight: 900; font-size: 12px;
+            padding: 8px 10px; flex-shrink: 0; transform: skewX(-12deg);
             box-shadow: 0 0 8px rgba(227, 6, 19, 0.5);
         }
-
         .file-info h3 { margin: 0 0 4px; font-size: 15px; font-weight: 800; color: #111; }
         .file-info p { margin: 0; font-size: 13px; color: #555; }
-
         .test-box {
-            width: 100%;
-            margin-top: 60px;
-            text-align: center;
-            font-size: 32px;
-            font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            text-shadow: 0 0 16px rgba(227, 6, 19, 0.75);
+            width: 100%; margin-top: 60px; text-align: center;
+            font-size: 32px; font-weight: 900; text-transform: uppercase;
+            letter-spacing: 2px; text-shadow: 0 0 16px rgba(227, 6, 19, 0.75);
         }
-
         .pdf-viewer-card {
-            background: var(--white);
-            border: 2px solid var(--brand-red);
+            background: #fff; border: 2px solid #e30613;
             box-shadow: 0 0 16px rgba(227, 6, 19, 0.4);
-            display: flex;
-            flex-direction: column;
-            width: 100%;
+            display: flex; flex-direction: column; width: 100%;
         }
-
         .pdf-toolbar {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 8px;
-            color: #111;
-            font-size: 13px;
-            font-weight: 800;
-            padding: 8px;
+            display: flex; justify-content: center; align-items: center; gap: 8px;
+            color: #111; font-size: 13px; font-weight: 800; padding: 8px;
         }
-
         .pdf-control-btn {
-            background: #111;
-            color: #fff;
-            border: 1px solid var(--brand-red);
-            padding: 6px 10px;
-            font-size: 14px;
-            font-weight: 900;
-            cursor: pointer;
-            min-width: 34px;
+            background: #111; color: #fff; border: 1px solid #e30613;
+            padding: 6px 10px; font-size: 14px; font-weight: 900;
+            cursor: pointer; min-width: 34px;
         }
-
-        .pdf-control-btn:active { background: var(--brand-red); }
+        .pdf-control-btn:active { background: #e30613; }
         #pdf-zoom-label { min-width: 44px; text-align: center; color: #111; }
-
-        /* Контейнер PDF: вся ширина и высота, скролл лентой */
         #pdf-pages-container {
-            background: #111;
-            padding: 8px;
-            overflow: auto;
+            background: #111; padding: 8px; overflow: auto;
             -webkit-overflow-scrolling: touch;
             touch-action: pan-x pan-y;
             min-height: 65vh;
         }
-
         .pdf-page-canvas {
-            display: block;
-            margin: 0 auto 10px;
-            height: auto;
-            background: #fff;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+            display: block; margin: 0 auto 10px; height: auto;
+            background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
         }
-
         .pdf-status { color: #eee; font-size: 14px; text-align: center; padding: 20px; line-height: 1.5; }
-
-        .viewer-fallback {
-            width: 100%;
-            height: 70vh;
-            border: 1px solid #444;
-            background: #f8f8f8;
-            display: block;
-        }
-
+        .viewer-fallback { width: 100%; height: 70vh; border: 1px solid #444; background: #f8f8f8; display: block; }
         .profile-box, .history-card {
-            background: var(--white);
-            color: #222;
-            padding: 18px;
-            border: 2px solid var(--brand-red);
+            background: #fff; color: #222; padding: 18px;
+            border: 2px solid #e30613;
             box-shadow: 0 0 14px rgba(227, 6, 19, 0.35);
-            font-size: 14px;
-            line-height: 1.6;
+            font-size: 14px; line-height: 1.6;
         }
-
-        .history-card h3 { margin: 0 0 10px; font-size: 17px; font-weight: 900; color: var(--brand-red); text-transform: uppercase; }
+        .history-card h3 { margin: 0 0 10px; font-size: 17px; font-weight: 900; color: #e30613; text-transform: uppercase; }
         .history-card p { margin: 0 0 10px; }
         .history-card p:last-child { margin-bottom: 0; }
-
         .history-hero {
-            background: #000;
-            border: 2px solid var(--brand-red);
-            padding: 26px 16px;
-            text-align: center;
+            background: #000; border: 2px solid #e30613;
+            padding: 26px 16px; text-align: center;
             box-shadow: 0 0 18px rgba(227, 6, 19, 0.45);
         }
-
         .history-hero h2 { margin: 0; font-size: 22px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; }
-        .history-hero .sub { margin-top: 8px; font-size: 13px; color: var(--brand-red); font-weight: 800; letter-spacing: 1px; }
-
+        .history-hero .sub { margin-top: 8px; font-size: 13px; color: #e30613; font-weight: 800; letter-spacing: 1px; }
         .history-media-slot {
-            border: 2px solid var(--brand-red);
-            background: #111;
-            box-shadow: 0 0 14px rgba(227, 6, 19, 0.35);
-            overflow: hidden;
+            border: 2px solid #e30613; background: #111;
+            box-shadow: 0 0 14px rgba(227, 6, 19, 0.35); overflow: hidden;
         }
-
         .history-media-slot img { width: 100%; height: auto; display: block; }
         .history-media-slot.hidden { display: none !important; }
-
         .pillars-grid { display: grid; gap: 10px; }
-        .pillar-item { border-left: 4px solid var(--brand-red); padding-left: 10px; }
-        .pillar-item strong { display: block; color: var(--brand-red); font-size: 13px; text-transform: uppercase; margin-bottom: 2px; }
-
+        .pillar-item { border-left: 4px solid #e30613; padding-left: 10px; }
+        .pillar-item strong { display: block; color: #e30613; font-size: 13px; text-transform: uppercase; margin-bottom: 2px; }
         .bottom-nav {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            height: 72px;
+            position: fixed; bottom: 0; left: 0; right: 0; height: 72px;
             padding-bottom: env(safe-area-inset-bottom, 8px);
-            background: var(--white);
-            border-top: 4px solid var(--brand-red);
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            z-index: 100;
-            box-shadow: 0 -4px 20px rgba(227, 6, 19, 0.55);
+            background: #fff; border-top: 4px solid #e30613;
+            display: flex; justify-content: space-around; align-items: center;
+            z-index: 100; box-shadow: 0 -4px 20px rgba(227, 6, 19, 0.55);
         }
-
         .bottom-btn {
-            background: none;
-            border: none;
-            color: #444;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 3px;
-            font-size: 12px;
-            font-weight: 800;
-            cursor: pointer;
-            padding: 6px 18px;
-            transition: color var(--anim-fast);
+            background: none; border: none; color: #444;
+            display: flex; flex-direction: column; align-items: center; gap: 3px;
+            font-size: 12px; font-weight: 800; cursor: pointer;
+            padding: 6px 18px; transition: color 0.14s;
         }
-
-        .bottom-btn svg { width: 24px; height: 24px; fill: currentColor; transition: transform var(--anim-fast) var(--ease-out); }
+        .bottom-btn svg { width: 24px; height: 24px; fill: currentColor; transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1); }
         .bottom-btn:active svg { transform: scale(0.85); }
-        .bottom-btn:active, .bottom-btn.active { color: var(--brand-red); }
+        .bottom-btn:active, .bottom-btn.active { color: #e30613; }
         .bottom-btn.active svg { transform: translateY(-2px); }
         .bottom-btn:disabled { opacity: 0.35; cursor: default; }
-
         .hidden { display: none !important; }
+        #error-overlay {
+            display: none; position: fixed; bottom: 80px; left: 10px; right: 10px;
+            background: #e30613; color: #fff; padding: 10px;
+            font-size: 12px; z-index: 9999; border: 2px solid #fff;
+            border-radius: 4px; word-break: break-all;
+        }
     </style>
 </head>
 <body>
@@ -496,45 +359,445 @@
     </button>
 </nav>
 
+<div id="error-overlay"></div>
+
 <script>
-    function getTg() {
-        try { if (window.Telegram && window.Telegram.WebApp) return window.Telegram.WebApp; } catch (e) {}
-        return null;
-    }
+    window.onerror = function(msg, url, line) {
+        var box = document.getElementById('error-overlay');
+        if (box) {
+            box.style.display = 'block';
+            box.textContent = 'Ошибка JS: ' + msg + ' (строка ' + line + ')';
+        }
+    };
+    window.onunhandledrejection = function(e) {
+        var box = document.getElementById('error-overlay');
+        if (box) {
+            box.style.display = 'block';
+            box.textContent = 'Ошибка (promise): ' + (e.reason && e.reason.message ? e.reason.message : e.reason);
+        }
+    };
 
-    (function initTelegram() {
-        const tg = getTg();
-        if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
-    })();
-
-    const presentations = [
+    var presentations = [
         { title: "Стефан Карри", subtitle: "Подборка по линейке Стефана Карри", file: "stephen_curry.pdf" },
         { title: "26Q4 SEASON PRODUCT", subtitle: "Q4 Season Product · Visual Merchandising · Winter 2026", file: "26Q4_SEASON_PRODUCT_RU.pdf" },
         { title: "26Q3 ТРЕНИНГ ПО ПРОДУКТУ", subtitle: "Outdoor, Running, Basket, BAD5, Fitness", file: "26Q3_training_material_Outdoor,_Running,_Basket,_BAD5,_Fitness.pdf", fallbackFile: "26Q3_training_material.pdf" }
     ];
 
-    const historyExtensions = ['jpg', 'jpeg', 'png', 'webp'];
-    const pdfState = {
+    var historyExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+    var pdfState = {
         doc: null, key: null, zoom: 1, baseWidth: 320, token: 0,
         renderTask: null, canvases: [], lib: null, loadingLib: false
     };
+    var currentPresentationIndex = 0;
+    var viewStack = ['menu'];
 
-    let currentPresentationIndex = 0;
-    let viewStack = ['menu'];
+    function getTg() {
+        try {
+            if (window.Telegram && window.Telegram.WebApp) return window.Telegram.WebApp;
+        } catch (e) {}
+        return null;
+    }
 
-    // История: подстановка фото 1–5
+    function initTelegram() {
+        var tg = getTg();
+        if (tg) {
+            try { tg.ready(); } catch (e) {}
+            try { tg.expand(); } catch (e) {}
+        }
+    }
+
     function initHistoryMedia() {
-        for (let i = 1; i <= 5; i++) {
-            const slot = document.getElementById('history-media-' + i);
-            const img = slot && slot.querySelector('img');
-            if (!slot || !img) continue;
+        for (var i = 1; i <= 5; i++) {
+            var slot = document.getElementById('history-media-' + i);
+            if (!slot) continue;
+            var img = slot.querySelector('img');
+            if (!img) continue;
             slot.classList.remove('hidden');
             img.src = './' + i + '.' + historyExtensions[0];
         }
     }
 
     function tryNextExtension(imgEl, fileNumber) {
-        const ext = (imgEl.src.split('.').pop() || '').toLowerCase();
-        const nextIdx = historyExtensions.indexOf(ext) + 1;
+        var src = imgEl.getAttribute('src') || '';
+        var parts = src.split('.');
+        var ext = (parts[parts.length - 1] || '').toLowerCase();
+        var idx = historyExtensions.indexOf(ext);
+        var nextIdx = idx + 1;
         if (nextIdx < historyExtensions.length) {
-            imgEl.src = './' + fileNumber + '.' + history
+            imgEl.src = './' + fileNumber + '.' + historyExtensions[nextIdx];
+        } else {
+            var slot = imgEl.closest('.history-media-slot');
+            if (slot) slot.classList.add('hidden');
+        }
+    }
+
+    function renderPresentationsList() {
+        var container = document.getElementById('presentations-list');
+        if (!container) return;
+        container.innerHTML = '';
+        for (var i = 0; i < presentations.length; i++) {
+            var pres = presentations[i];
+            var div = document.createElement('div');
+            div.className = 'file-card';
+            div.setAttribute('data-index', i);
+            div.onclick = (function(idx) {
+                return function() {
+                    currentPresentationIndex = idx;
+                    navigate('presentation-detail');
+                };
+            })(i);
+            div.innerHTML = '<div class="file-icon">PDF</div>' +
+                '<div class="file-info"><h3>' + pres.title + '</h3><p>' + pres.subtitle + '</p></div>';
+            container.appendChild(div);
+        }
+    }
+
+    function renderProfile() {
+        var box = document.getElementById('profile-content');
+        if (!box) return;
+        var tg = getTg();
+        var user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+        if (user) {
+            var fullName = [user.first_name, user.last_name].filter(Boolean).join(' ');
+            box.innerHTML = '<p><strong>Статус:</strong> Зарегистрирован (Telegram)</p>' +
+                '<p><strong>Имя:</strong> ' + (fullName || 'Без имени') + '</p>' +
+                '<p><strong>ID:</strong> ' + user.id + '</p>';
+        } else {
+            box.innerHTML = '<p><strong>Статус:</strong> Предпросмотр (открыто вне Telegram)</p>' +
+                '<p>При открытии через бота <strong>@LiningTeambot</strong> здесь появится ваше имя и статус.</p>';
+        }
+    }
+
+    function loadPdfJs() {
+        if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+        if (pdfState.lib) return Promise.resolve(pdfState.lib);
+        if (pdfState.loadingLib) {
+            return new Promise(function(resolve, reject) {
+                var check = setInterval(function() {
+                    if (pdfState.lib) { clearInterval(check); resolve(pdfState.lib); }
+                    if (!pdfState.loadingLib && !pdfState.lib) { clearInterval(check); reject(new Error('PDF.js load failed')); }
+                }, 200);
+                setTimeout(function() { clearInterval(check); reject(new Error('timeout')); }, 15000);
+            });
+        }
+
+        pdfState.loadingLib = true;
+        var urls = [
+            'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+            'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js',
+            'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'
+        ];
+
+        return new Promise(function(resolve, reject) {
+            var i = 0;
+            function tryNext() {
+                if (i >= urls.length) {
+                    pdfState.loadingLib = false;
+                    reject(new Error('Все CDN недоступны'));
+                    return;
+                }
+                var url = urls[i++];
+                var script = document.createElement('script');
+                script.src = url;
+                script.async = true;
+                var finished = false;
+                var timer = setTimeout(function() {
+                    if (finished) return;
+                    finished = true;
+                    script.remove();
+                    tryNext();
+                }, 7000);
+                script.onload = function() {
+                    if (finished) return;
+                    finished = true;
+                    clearTimeout(timer);
+                    if (window.pdfjsLib) {
+                        try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = url.replace('pdf.min.js', 'pdf.worker.min.js'); } catch (e) {}
+                        pdfState.lib = window.pdfjsLib;
+                        pdfState.loadingLib = false;
+                        resolve(window.pdfjsLib);
+                    } else {
+                        tryNext();
+                    }
+                };
+                script.onerror = function() {
+                    if (finished) return;
+                    finished = true;
+                    clearTimeout(timer);
+                    script.remove();
+                    tryNext();
+                };
+                document.head.appendChild(script);
+            }
+            tryNext();
+        });
+    }
+
+    function cancelPdfRender() {
+        pdfState.token++;
+        if (pdfState.renderTask) {
+            try { pdfState.renderTask.cancel(); } catch (e) {}
+            pdfState.renderTask = null;
+        }
+    }
+
+    function applyZoomToCanvases() {
+        for (var i = 0; i < pdfState.canvases.length; i++) {
+            var canvas = pdfState.canvases[i];
+            canvas.style.width = (pdfState.baseWidth * pdfState.zoom) + 'px';
+            canvas.style.height = 'auto';
+        }
+        var label = document.getElementById('pdf-zoom-label');
+        if (label) label.textContent = Math.round(pdfState.zoom * 100) + '%';
+    }
+
+    function setPdfZoom(z) {
+        pdfState.zoom = Math.min(4, Math.max(1, z));
+        applyZoomToCanvases();
+    }
+
+    function zoomPdf(delta) { setPdfZoom(pdfState.zoom + delta); }
+    function resetPdfZoom() { setPdfZoom(1); }
+
+    function showNativePdfFallback(pres) {
+        var container = document.getElementById('pdf-pages-container');
+        var url = encodeURI('./' + pres.file);
+        container.innerHTML = '<iframe class="viewer-fallback" src="' + url + '#view=FitH" title="PDF"></iframe>';
+    }
+
+    function renderAllPages(pdfDoc, token) {
+        return new Promise(function(resolve, reject) {
+            var container = document.getElementById('pdf-pages-container');
+            var total = pdfDoc.numPages;
+            container.innerHTML = '';
+            pdfState.canvases = [];
+            pdfState.baseWidth = Math.max(240, (container.clientWidth || 320) - 16);
+
+            var dpr = window.devicePixelRatio || 2;
+            var targetWidth = Math.min(pdfState.baseWidth * 2.6 * dpr, 2400);
+
+            var pageNum = 1;
+
+            function renderNextPage() {
+                if (pageNum > total) { applyZoomToCanvases(); resolve(); return; }
+                if (token !== pdfState.token) { resolve(); return; }
+
+                pdfDoc.getPage(pageNum).then(function(page) {
+                    if (token !== pdfState.token) { resolve(); return; }
+
+                    var baseViewport = page.getViewport({ scale: 1 });
+                    var renderScale = targetWidth / baseViewport.width;
+                    var viewport = page.getViewport({ scale: renderScale });
+
+                    var canvas = document.createElement('canvas');
+                    canvas.className = 'pdf-page-canvas';
+                    canvas.width = Math.floor(viewport.width);
+                    canvas.height = Math.floor(viewport.height);
+
+                    var ctx = canvas.getContext('2d');
+                    var task = page.render({ canvasContext: ctx, viewport: viewport });
+                    pdfState.renderTask = task;
+
+                    task.promise.then(function() {
+                        pdfState.renderTask = null;
+                        if (token !== pdfState.token) { resolve(); return; }
+                        container.appendChild(canvas);
+                        pdfState.canvases.push(canvas);
+                        pageNum++;
+                        renderNextPage();
+                    }).catch(function(err) {
+                        pdfState.renderTask = null;
+                        if (err && err.name === 'RenderingCancelledException') {
+                            resolve();
+                        } else {
+                            reject(err);
+                        }
+                    });
+                }).catch(reject);
+            }
+
+            renderNextPage();
+        });
+    }
+
+    function loadPresentation(index) {
+        var pres = presentations[index];
+        var key = index + '|' + pres.file;
+        var container = document.getElementById('pdf-pages-container');
+
+        if (pdfState.key === key && pdfState.doc && container.querySelector('canvas')) {
+            applyZoomToCanvases();
+            return;
+        }
+
+        cancelPdfRender();
+        var token = ++pdfState.token;
+        pdfState.key = key;
+        pdfState.doc = null;
+        pdfState.canvases = [];
+        pdfState.zoom = 1;
+
+        container.innerHTML = '<div class="pdf-status">Загружаем презентацию...</div>';
+        var zoomLabel = document.getElementById('pdf-zoom-label');
+        if (zoomLabel) zoomLabel.textContent = '100%';
+
+        loadPdfJs().then(function(lib) {
+            if (token !== pdfState.token) return;
+
+            var candidates = [pres.file];
+            if (pres.fallbackFile) candidates.push(pres.fallbackFile);
+            var idx = 0;
+
+            function tryLoad() {
+                if (idx >= candidates.length) {
+                    if (token !== pdfState.token) return;
+                    container.innerHTML = '<div class="pdf-status">Файл презентации ещё не загружен на сервер.<br>Ожидается: <b>' + pres.file + '</b></div>';
+                    return;
+                }
+                var candidate = candidates[idx++];
+                var url = encodeURI('./' + candidate);
+                lib.getDocument(url).promise.then(function(doc) {
+                    if (token !== pdfState.token) {
+                        try { doc.destroy(); } catch (e) {}
+                        return;
+                    }
+                    pdfState.doc = doc;
+                    return renderAllPages(doc, token);
+                }).catch(function(err) {
+                    console.warn('Не удалось загрузить:', candidate, err);
+                    if (token !== pdfState.token) return;
+                    tryLoad();
+                });
+            }
+            tryLoad();
+        }).catch(function() {
+            showNativePdfFallback(pres);
+        });
+    }
+
+    function initPinchZoom() {
+        var el = document.getElementById('pdf-pages-container');
+        if (!el) return;
+        var startDist = 0;
+        var startZoom = 1;
+        var startMid = null;
+        var startScroll = null;
+        var lastTap = 0;
+
+        function dist(a, b) {
+            var dx = a.clientX - b.clientX;
+            var dy = a.clientY - b.clientY;
+            return Math.sqrt(dx * dx + dy * dy);
+        }
+
+        el.addEventListener('touchstart', function(e) {
+            if (e.touches.length === 2) {
+                startDist = dist(e.touches[0], e.touches[1]);
+                startZoom = pdfState.zoom;
+                var rect = el.getBoundingClientRect();
+                startMid = {
+                    x: (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left,
+                    y: (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top
+                };
+                startScroll = { left: el.scrollLeft, top: el.scrollTop };
+            } else if (e.touches.length === 1) {
+                var now = Date.now();
+                if (now - lastTap < 300) {
+                    setPdfZoom(pdfState.zoom > 1 ? 1 : 2);
+                }
+                lastTap = now;
+            }
+        }, { passive: true });
+
+        el.addEventListener('touchmove', function(e) {
+            if (e.touches.length === 2) {
+                e.preventDefault();
+                var d = dist(e.touches[0], e.touches[1]);
+                if (startDist > 0) {
+                    var newZoom = Math.min(4, Math.max(1, startZoom * (d / startDist)));
+                    if (Math.abs(newZoom - pdfState.zoom) > 0.01) {
+                        pdfState.zoom = newZoom;
+                        applyZoomToCanvases();
+                        if (startScroll && startMid) {
+                            var factor = newZoom / startZoom;
+                            el.scrollLeft = Math.max(0, (startScroll.left + startMid.x) * factor - startMid.x);
+                            el.scrollTop = Math.max(0, (startScroll.top + startMid.y) * factor - startMid.y);
+                        }
+                    }
+                }
+            }
+        }, { passive: false });
+
+        el.addEventListener('touchend', function(e) {
+            if (e.touches.length < 2) {
+                startDist = 0;
+                startMid = null;
+                startScroll = null;
+            }
+        });
+    }
+
+    function showView(view) {
+        if (view !== 'presentation-detail') {
+            cancelPdfRender();
+        }
+
+        var views = ['menu', 'presentations', 'presentation-detail', 'tech', 'instructions', 'history', 'profile'];
+        for (var i = 0; i < views.length; i++) {
+            var el = document.getElementById('view-' + views[i]);
+            if (el) el.classList.add('hidden');
+        }
+
+        var target = document.getElementById('view-' + view);
+        if (target) target.classList.remove('hidden');
+
+        var btnHome = document.getElementById('btn-home');
+        var btnProfile = document.getElementById('btn-profile');
+        var btnBack = document.getElementById('btn-back');
+
+        if (btnHome) btnHome.classList.toggle('active', view === 'menu');
+        if (btnProfile) btnProfile.classList.toggle('active', view === 'profile');
+        if (btnBack) btnBack.disabled = viewStack.length <= 1;
+
+        if (view === 'presentation-detail') {
+            var titleEl = document.getElementById('presentation-view-title');
+            if (titleEl) titleEl.textContent = presentations[currentPresentationIndex].title;
+            loadPresentation(currentPresentationIndex);
+        }
+    }
+
+    function navigate(view) {
+        if (view === 'profile') renderProfile();
+        viewStack.push(view);
+        showView(view);
+    }
+
+    function goBack() {
+        if (viewStack.length > 1) {
+            viewStack.pop();
+            var prev = viewStack[viewStack.length - 1];
+            if (prev === 'profile') renderProfile();
+            showView(prev);
+        }
+    }
+
+    function goHome() {
+        viewStack = ['menu'];
+        showView('menu');
+    }
+
+    window.navigate = navigate;
+    window.goBack = goBack;
+    window.goHome = goHome;
+    window.zoomPdf = zoomPdf;
+    window.resetPdfZoom = resetPdfZoom;
+    window.tryNextExtension = tryNextExtension;
+
+    initTelegram();
+    renderPresentationsList();
+    initHistoryMedia();
+    initPinchZoom();
+    showView('menu');
+</script>
+</body>
+</html>
