@@ -112,6 +112,25 @@
             box-shadow: 0 0 12px rgba(227, 6, 19, 0.45);
         }
         .ocr-trigger-btn:active { background: #e30613; }
+        .ocr-trigger-btn .beta-tag {
+            display: inline-block;
+            margin-left: 6px;
+            padding: 1px 6px;
+            background: #e30613;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 900;
+            vertical-align: middle;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+        .ocr-dev-note {
+            font-size: 12px;
+            color: #e30613;
+            font-weight: 800;
+            margin-top: 2px;
+            text-align: center;
+        }
 
         .ocr-panel {
             width: calc(100% - 24px);
@@ -490,7 +509,8 @@
     <div id="view-tech" class="section-view hidden">
         <div class="tech-search-wrap">
             <input type="text" id="tech-search" placeholder="Поиск технологии..." oninput="filterTech()">
-            <button class="ocr-trigger-btn" onclick="startOcrFlow()">📷 Найти технологию по логотипу</button>
+            <button class="ocr-trigger-btn" onclick="startOcrFlow()">📷 Найти технологию по логотипу <span class="beta-tag">β</span></button>
+            <div class="ocr-dev-note">Функция в разработке — распознавание может ошибаться</div>
             <input type="file" id="ocr-file-input" accept="image/*" capture="environment" style="display:none" onchange="handleOcrFile(event)">
         </div>
 
@@ -832,7 +852,7 @@
         }
     }
 
-    /* ===== ПОИСК ПО ЛОГОТИПУ (ШАБЛОННОЕ СРАВНЕНИЕ) ===== */
+    /* ===== ПОИСК ПО ЛОГОТИПУ (В РАЗРАБОТКЕ) ===== */
     var MATCH_SIZE = 48;
     var MATCH_LEN = MATCH_SIZE * MATCH_SIZE;
     var matchCanvas = null;
@@ -869,6 +889,23 @@
 
     function startOcrFlow() {
         showOcrPanel();
+        setOcrStatus('⚠️ Функция поиска по логотипу находится в разработке. Распознавание пока может ошибаться.');
+
+        var previewWrap = document.getElementById('ocr-preview-wrap');
+        if (previewWrap) previewWrap.classList.add('hidden');
+
+        var candidatesEl = document.getElementById('ocr-candidates');
+        if (candidatesEl) {
+            candidatesEl.classList.add('hidden');
+            candidatesEl.innerHTML = '';
+        }
+
+        var matchBlock = document.getElementById('ocr-match-block');
+        if (matchBlock) matchBlock.classList.add('hidden');
+
+        var actionsBlock = document.getElementById('ocr-actions');
+        if (actionsBlock) actionsBlock.classList.remove('hidden');
+
         var input = document.getElementById('ocr-file-input');
         if (input) {
             input.value = '';
@@ -876,7 +913,6 @@
         }
     }
 
-    // Извлечение нормализованного вектора краёв (Sobel) из участка изображения
     function computeEdgeFeature(img, sx, sy, sw, sh, rotationDeg, bgColor) {
         if (sw <= 0 || sh <= 0) return null;
         var canvas = getMatchCanvas();
@@ -919,7 +955,6 @@
             }
         }
 
-        // Лёгкое размытие 3x3 для устойчивости к сдвигам
         var blur = new Float32Array(MATCH_LEN);
         for (var y2 = 1; y2 < MATCH_SIZE - 1; y2++) {
             for (var x2 = 1; x2 < MATCH_SIZE - 1; x2++) {
@@ -933,7 +968,6 @@
             }
         }
 
-        // Нормализация: zero-mean, unit-norm
         var mean = 0;
         for (var k = 0; k < MATCH_LEN; k++) mean += blur[k];
         mean /= MATCH_LEN;
@@ -988,11 +1022,11 @@
         var w = img.width;
         var h = img.height;
         var rois = [
-            { x: 0.10, y: 0.06, w: 0.80, h: 0.45 }, // верхняя часть (логотип под отверстием)
-            { x: 0.15, y: 0.18, w: 0.70, h: 0.50 }, // центр
-            { x: 0.10, y: 0.45, w: 0.80, h: 0.45 }, // нижняя часть
-            { x: 0.18, y: 0.18, w: 0.64, h: 0.64 }, // центральный квадрат
-            { x: 0.08, y: 0.08, w: 0.84, h: 0.84 }  // почти вся бирка
+            { x: 0.10, y: 0.06, w: 0.80, h: 0.45 },
+            { x: 0.15, y: 0.18, w: 0.70, h: 0.50 },
+            { x: 0.10, y: 0.45, w: 0.80, h: 0.45 },
+            { x: 0.18, y: 0.18, w: 0.64, h: 0.64 },
+            { x: 0.08, y: 0.08, w: 0.84, h: 0.84 }
         ];
         var rotations = [-10, 0, 10];
         var feats = [];
@@ -1148,7 +1182,7 @@
         if (results[0].score < 0.28) {
             setOcrStatus('Совпадение слабое (' + topPct + '%). Попробуйте сфотографировать логотип крупнее, ровнее и без блика.');
         } else {
-            setOcrStatus('Выберите подходящий вариант из топ-3:');
+            setOcrStatus('Выберите подходящий вариант из топ-3 (функция в разработке):');
         }
         actionsBlock.classList.remove('hidden');
     }
@@ -1209,7 +1243,6 @@
         previewImg.src = previewUrl;
         previewWrap.classList.remove('hidden');
 
-        // Сначала подгружаем и готовим отпечатки иконок (один раз, потом из кэша)
         ensureTechFeatures(function(done, total) {
             setOcrStatus('Готовим иконки технологий: ' + done + ' / ' + total + '...');
         }).then(function() {
