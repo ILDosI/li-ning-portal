@@ -534,6 +534,20 @@
         });
     }
 
+    // Быстрая range-загрузка PDF + автоматический fallback на полную загрузку
+    function openPdfDocument(lib, url) {
+        var fastOptions = {
+            url: url,
+            rangeChunkSize: 131072,   // 128 КБ на кусок
+            disableAutoFetch: true,   // не тянуть весь файл в фоне
+            disableStream: false      // потоковый режим для range-запросов
+        };
+        return lib.getDocument(fastOptions).promise.catch(function(err) {
+            console.warn('Range-загрузка не сработала, грузим целиком:', err);
+            return lib.getDocument({ url: url, disableRange: true }).promise;
+        });
+    }
+
     function cancelPdfRender() {
         pdfState.token++;
         if (pdfState.renderTask) {
@@ -573,7 +587,6 @@
             container.innerHTML = '';
             pdfState.canvases = [];
 
-            // Берём ширину экрана, а не контейнера (он может быть ещё не устоявшимся)
             var screenWidth = Math.min(window.innerWidth - 32, 520);
             pdfState.baseWidth = Math.max(240, screenWidth);
 
@@ -646,7 +659,6 @@
         var zoomLabel = document.getElementById('pdf-zoom-label');
         if (zoomLabel) zoomLabel.textContent = '100%';
 
-        // Ждём кадр, чтобы контейнер получил финальные размеры
         requestAnimationFrame(function() {
             loadPdfJs().then(function(lib) {
                 if (token !== pdfState.token) return;
@@ -663,7 +675,8 @@
                     }
                     var candidate = candidates[idx++];
                     var url = encodeURI('./' + candidate);
-                    lib.getDocument(url).promise.then(function(doc) {
+
+                    openPdfDocument(lib, url).then(function(doc) {
                         if (token !== pdfState.token) {
                             try { doc.destroy(); } catch (e) {}
                             return;
