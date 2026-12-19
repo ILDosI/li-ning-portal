@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Li-Ning Team</title>
+    <script src="technologies.js"></script>
     <style>
         :root {
             --bg-dark: #0a0a0a;
@@ -61,15 +62,130 @@
             transform: skewX(-20deg) scale(0.95);
             background: #f3f3f3;
         }
+        #view-menu:not(.hidden) { animation: viewFadeUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+        #view-menu:not(.hidden) .menu-btn { animation: btnPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+        #view-menu:not(.hidden) .menu-btn:nth-child(1) { animation-delay: 0.03s; }
+        #view-menu:not(.hidden) .menu-btn:nth-child(2) { animation-delay: 0.08s; }
+        #view-menu:not(.hidden) .menu-btn:nth-child(3) { animation-delay: 0.13s; }
+        #view-menu:not(.hidden) .menu-btn:nth-child(4) { animation-delay: 0.18s; }
         .section-view {
             width: 100%; max-width: 520px;
             display: flex; flex-direction: column; gap: 14px;
         }
-        #view-presentation-detail { max-width: none; padding: 0; }
+        .section-view:not(.hidden) { animation: viewFadeUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+        #view-presentation-detail, #view-tech { max-width: none; padding: 0; }
         .section-title {
             font-size: 20px; font-weight: 900; text-transform: uppercase;
             letter-spacing: 0.5px; text-align: center; margin: 0 0 8px;
             text-shadow: 0 0 12px rgba(227, 6, 19, 0.6);
+        }
+        /* Поиск и фильтр технологий */
+        .tech-search-wrap {
+            width: 100%;
+            padding: 0 12px;
+            margin-top: 4px;
+        }
+        #tech-search {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #e30613;
+            background: #fff;
+            color: #111;
+            font-size: 15px;
+            font-weight: 700;
+            outline: none;
+            box-shadow: 0 0 12px rgba(227, 6, 19, 0.35);
+        }
+        .tech-filters {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 4px 12px 6px;
+            width: 100%;
+            -webkit-overflow-scrolling: touch;
+        }
+        .filter-chip {
+            background: #fff;
+            color: #111;
+            border: 2px solid #e30613;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+            cursor: pointer;
+            flex-shrink: 0;
+            text-transform: uppercase;
+        }
+        .filter-chip.active {
+            background: #e30613;
+            color: #fff;
+            box-shadow: 0 0 12px rgba(227, 6, 19, 0.7);
+        }
+        .tech-list {
+            width: 100%;
+            padding: 0 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .tech-card {
+            background: #fff;
+            color: #222;
+            border: 2px solid #e30613;
+            padding: 12px;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(227, 6, 19, 0.35);
+            animation: cardIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+        }
+        .tech-card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .tech-card-img {
+            width: 64px;
+            height: 64px;
+            object-fit: contain;
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            flex-shrink: 0;
+        }
+        .tech-card-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .tech-card-cat {
+            font-size: 10px;
+            font-weight: 800;
+            color: #e30613;
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+        .tech-card-info h3 {
+            margin: 0 0 4px;
+            font-size: 15px;
+            font-weight: 900;
+            color: #111;
+            line-height: 1.2;
+        }
+        .tech-card-short {
+            margin: 0;
+            font-size: 13px;
+            color: #444;
+            line-height: 1.35;
+        }
+        .tech-card-full {
+            display: none;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #e0e0e0;
+            font-size: 13.5px;
+            line-height: 1.55;
+            color: #222;
+            white-space: pre-line;
+        }
+        .tech-card.expanded .tech-card-full {
+            display: block;
         }
         .file-card {
             background: #fff; color: #222; border: 2px solid #e30613;
@@ -199,8 +315,13 @@
         </div>
     </div>
 
+    <!-- ТЕХНОЛОГИИ: поиск + фильтры + карточки -->
     <div id="view-tech" class="section-view hidden">
-        <div class="test-box">Тест</div>
+        <div class="tech-search-wrap">
+            <input type="text" id="tech-search" placeholder="Поиск технологии..." oninput="filterTech()">
+        </div>
+        <div class="tech-filters" id="tech-filters"></div>
+        <div class="tech-list" id="tech-list"></div>
     </div>
 
     <div id="view-instructions" class="section-view hidden">
@@ -340,10 +461,7 @@
 
 <script>
     window.onerror = function(msg, url, line) {
-        // Игнорируем закрытые ошибки сторонних скриптов (PDF.js с CDN)
-        if (typeof msg === 'string' && msg.indexOf('Script error') !== -1) {
-            return true;
-        }
+        if (typeof msg === 'string' && msg.indexOf('Script error') !== -1) return true;
         var box = document.getElementById('error-overlay');
         if (box) {
             box.style.display = 'block';
@@ -373,6 +491,8 @@
     };
     var currentPresentationIndex = 0;
     var viewStack = ['menu'];
+    var activeTechCategory = 'Все';
+    var techSearchQuery = '';
 
     function getTg() {
         try {
@@ -435,6 +555,82 @@
         }
     }
 
+    /* ===== ТЕХНОЛОГИИ ===== */
+    function initTechFilters() {
+        var filtersEl = document.getElementById('tech-filters');
+        if (!filtersEl || !window.TECHNOLOGIES) return;
+        var cats = ['Все'];
+        for (var i = 0; i < window.TECHNOLOGIES.length; i++) {
+            var c = window.TECHNOLOGIES[i].category;
+            if (c && cats.indexOf(c) === -1) cats.push(c);
+        }
+        filtersEl.innerHTML = '';
+        for (var j = 0; j < cats.length; j++) {
+            var chip = document.createElement('button');
+            chip.className = 'filter-chip' + (cats[j] === activeTechCategory ? ' active' : '');
+            chip.textContent = cats[j];
+            chip.setAttribute('data-cat', cats[j]);
+            chip.onclick = (function(cat) {
+                return function() { setTechCategory(cat); };
+            })(cats[j]);
+            filtersEl.appendChild(chip);
+        }
+    }
+
+    function setTechCategory(cat) {
+        activeTechCategory = cat;
+        var chips = document.querySelectorAll('#tech-filters .filter-chip');
+        for (var i = 0; i < chips.length; i++) {
+            chips[i].classList.toggle('active', chips[i].getAttribute('data-cat') === cat);
+        }
+        renderTechList();
+    }
+
+    function filterTech() {
+        var input = document.getElementById('tech-search');
+        techSearchQuery = input ? input.value.trim().toLowerCase() : '';
+        renderTechList();
+    }
+
+    function renderTechList() {
+        var listEl = document.getElementById('tech-list');
+        if (!listEl) return;
+        if (!window.TECHNOLOGIES) {
+            listEl.innerHTML = '<div class="pdf-status" style="color:#fff;">Не удалось загрузить technologies.js</div>';
+            return;
+        }
+        listEl.innerHTML = '';
+        var query = techSearchQuery;
+        var cat = activeTechCategory;
+
+        for (var i = 0; i < window.TECHNOLOGIES.length; i++) {
+            var t = window.TECHNOLOGIES[i];
+            if (cat !== 'Все' && t.category !== cat) continue;
+
+            if (query) {
+                var hay = ((t.title || '') + ' ' + (t.short || '') + ' ' + (t.full || '') + ' ' +
+                    (t.category || '') + ' ' + ((t.aliases && t.aliases.join) ? t.aliases.join(' ') : '')).toLowerCase();
+                if (hay.indexOf(query) === -1) continue;
+            }
+
+            var card = document.createElement('div');
+            card.className = 'tech-card';
+            card.onclick = function() { this.classList.toggle('expanded'); };
+            card.innerHTML =
+                '<div class="tech-card-header">' +
+                    '<img class="tech-card-img" src="' + encodeURI(t.image) + '" alt="" onerror="this.style.visibility=\'hidden\'">' +
+                    '<div class="tech-card-info">' +
+                        '<div class="tech-card-cat">' + (t.category || '') + '</div>' +
+                        '<h3>' + t.title + '</h3>' +
+                        '<p class="tech-card-short">' + (t.short || '') + '</p>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="tech-card-full">' + (t.full || '') + '</div>';
+            listEl.appendChild(card);
+        }
+    }
+
+    /* ===== ПРОФИЛЬ ===== */
     function renderProfile() {
         var box = document.getElementById('profile-content');
         if (!box) return;
@@ -451,6 +647,7 @@
         }
     }
 
+    /* ===== PDF ===== */
     function loadPdfJs() {
         if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
         if (pdfState.lib) return Promise.resolve(pdfState.lib);
@@ -606,7 +803,6 @@
         });
     }
 
-    // Обычная (быстрая для GitHub Pages) загрузка файла целиком
     function openPdfDocument(lib, url) {
         return lib.getDocument({
             url: url,
@@ -732,6 +928,7 @@
         });
     }
 
+    /* ===== НАВИГАЦИЯ ===== */
     function showView(view) {
         if (view !== 'presentation-detail') {
             cancelPdfRender();
@@ -758,6 +955,9 @@
             var titleEl = document.getElementById('presentation-view-title');
             if (titleEl) titleEl.textContent = presentations[currentPresentationIndex].title;
             loadPresentation(currentPresentationIndex);
+        }
+        if (view === 'tech') {
+            renderTechList();
         }
     }
 
@@ -787,9 +987,12 @@
     window.zoomPdf = zoomPdf;
     window.resetPdfZoom = resetPdfZoom;
     window.tryNextExtension = tryNextExtension;
+    window.filterTech = filterTech;
 
     initTelegram();
     renderPresentationsList();
+    initTechFilters();
+    renderTechList();
     initHistoryMedia();
     initPinchZoom();
     showView('menu');
