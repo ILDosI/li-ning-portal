@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Li-Ning Team</title>
-    <script src="technologies.js"></script>
+    <script src="technologies.js?v=2"></script>
     <style>
         :root {
             --bg-dark: #0a0a0a;
@@ -79,7 +79,6 @@
             letter-spacing: 0.5px; text-align: center; margin: 0 0 8px;
             text-shadow: 0 0 12px rgba(227, 6, 19, 0.6);
         }
-        /* Поиск и фильтр технологий */
         .tech-search-wrap {
             width: 100%;
             padding: 0 12px;
@@ -315,7 +314,6 @@
         </div>
     </div>
 
-    <!-- ТЕХНОЛОГИИ: поиск + фильтры + карточки -->
     <div id="view-tech" class="section-view hidden">
         <div class="tech-search-wrap">
             <input type="text" id="tech-search" placeholder="Поиск технологии..." oninput="filterTech()">
@@ -555,7 +553,6 @@
         }
     }
 
-    /* ===== ТЕХНОЛОГИИ ===== */
     function initTechFilters() {
         var filtersEl = document.getElementById('tech-filters');
         if (!filtersEl || !window.TECHNOLOGIES) return;
@@ -630,7 +627,6 @@
         }
     }
 
-    /* ===== ПРОФИЛЬ ===== */
     function renderProfile() {
         var box = document.getElementById('profile-content');
         if (!box) return;
@@ -647,7 +643,6 @@
         }
     }
 
-    /* ===== PDF ===== */
     function loadPdfJs() {
         if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
         if (pdfState.lib) return Promise.resolve(pdfState.lib);
@@ -928,7 +923,6 @@
         });
     }
 
-    /* ===== НАВИГАЦИЯ ===== */
     function showView(view) {
         if (view !== 'presentation-detail') {
             cancelPdfRender();
