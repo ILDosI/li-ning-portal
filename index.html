@@ -243,27 +243,29 @@
         /* Просмотр PDF с масштабированием */
         .pdf-viewer-card {
             background-color: var(--white);
-            padding: 12px;
+            padding: 10px;
             border: 2px solid var(--brand-red);
             box-shadow: 0 0 16px rgba(227, 6, 19, 0.4);
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 8px;
         }
 
         .pdf-toolbar {
             display: flex;
+            flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
             gap: 8px;
             color: #111;
             font-size: 13px;
             font-weight: 800;
-            padding: 0 4px;
+            padding: 0 2px;
         }
 
-        .pdf-controls {
+        .pdf-group {
             display: flex;
+            align-items: center;
             gap: 6px;
         }
 
@@ -271,35 +273,52 @@
             background: #111;
             color: #fff;
             border: 1px solid var(--brand-red);
-            padding: 5px 10px;
+            padding: 6px 10px;
             font-size: 14px;
             font-weight: 900;
             cursor: pointer;
             line-height: 1;
+            min-width: 34px;
+            text-align: center;
         }
 
         .pdf-control-btn:active {
             background: var(--brand-red);
         }
 
+        .pdf-control-btn:disabled {
+            opacity: 0.35;
+            cursor: default;
+        }
+
+        #pdf-zoom-label {
+            min-width: 44px;
+            text-align: center;
+            color: #111;
+        }
+
+        #pdf-page-info {
+            color: #111;
+            min-width: 92px;
+            text-align: center;
+        }
+
         #pdf-pages-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
+            display: block;
             background: #111;
             padding: 8px;
             min-height: 320px;
-            max-height: 70vh;
+            max-height: 68vh;
             overflow: auto;
-            touch-action: pan-x pan-y pinch-zoom;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-x pan-y;
             position: relative;
         }
 
         .pdf-page-canvas {
-            width: 100%;
-            height: auto;
             display: block;
+            margin: 0 auto;
+            height: auto;
             background: #fff;
             box-shadow: 0 2px 10px rgba(0,0,0,0.5);
         }
@@ -510,15 +529,20 @@
 
             <div class="pdf-viewer-card">
                 <div class="pdf-toolbar">
-                    <span id="pdf-page-info">Загрузка PDF...</span>
-                    <div class="pdf-controls">
-                        <button class="pdf-control-btn" onclick="zoomPdf(-0.25)" title="Уменьшить">−</button>
-                        <button class="pdf-control-btn" onclick="resetPdfZoom()" title="Сбросить">1:1</button>
-                        <button class="pdf-control-btn" onclick="zoomPdf(0.25)" title="Увеличить">+</button>
+                    <div class="pdf-group">
+                        <button class="pdf-control-btn" id="pdf-prev-btn" onclick="pdfPrevPage()">‹</button>
+                        <span id="pdf-page-info">Загрузка...</span>
+                        <button class="pdf-control-btn" id="pdf-next-btn" onclick="pdfNextPage()">›</button>
+                    </div>
+                    <div class="pdf-group">
+                        <button class="pdf-control-btn" onclick="zoomPdf(-0.25)">−</button>
+                        <span id="pdf-zoom-label">100%</span>
+                        <button class="pdf-control-btn" onclick="resetPdfZoom()">1:1</button>
+                        <button class="pdf-control-btn" onclick="zoomPdf(0.25)">+</button>
                     </div>
                 </div>
                 <div id="pdf-pages-container">
-                    <div class="pdf-status">Загружаем страницы презентации...</div>
+                    <div class="pdf-status">Загружаем презентацию...</div>
                 </div>
             </div>
         </div>
@@ -680,4 +704,384 @@
                 title: "26Q3 ТРЕНИНГ ПО ПРОДУКТУ",
                 subtitle: "Outdoor, Running, Basket, BAD5, Fitness",
                 file: "26Q3_training_material_Outdoor,_Running,_Basket,_BAD5,_Fitness.pdf",
-                fallbackFile
+                fallbackFile: "26Q3_training_material.pdf"
+            }
+        ];
+
+        const historyExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+
+        function initHistoryMedia() {
+            for (let i = 1; i <= 5; i++) {
+                const slot = document.getElementById('history-media-' + i);
+                const img = slot ? slot.querySelector('img') : null;
+                if (!slot || !img) continue;
+                slot.classList.remove('hidden');
+                img.src = './' + i + '.' + historyExtensions[0];
+            }
+        }
+
+        function tryNextExtension(imgEl, fileNumber) {
+            const srcParts = imgEl.src.split('.');
+            const currentExt = (srcParts[srcParts.length - 1] || '').toLowerCase();
+            const idx = historyExtensions.indexOf(currentExt);
+            const nextIdx = idx + 1;
+
+            if (nextIdx < historyExtensions.length) {
+                imgEl.src = './' + fileNumber + '.' + historyExtensions[nextIdx];
+            } else {
+                const slot = imgEl.closest('.history-media-slot');
+                if (slot) slot.classList.add('hidden');
+            }
+        }
+
+        let currentPresentationIndex = 0;
+        let viewStack = ['menu'];
+
+        const pdfState = {
+            doc: null,
+            key: null,
+            page: 1,
+            total: 0,
+            zoom: 1,
+            baseWidth: 320,
+            token: 0,
+            renderTask: null,
+            canvas: null
+        };
+
+        function renderPresentationsList() {
+            const container = document.getElementById('presentations-list');
+            container.innerHTML = '';
+            presentations.forEach(function (pres, idx) {
+                const div = document.createElement('div');
+                div.className = 'file-card';
+                div.onclick = function () {
+                    currentPresentationIndex = idx;
+                    navigate('presentation-detail');
+                };
+                div.innerHTML =
+                    '<div class="file-icon">PDF</div>' +
+                    '<div class="file-info">' +
+                        '<h3>' + pres.title + '</h3>' +
+                        '<p>' + pres.subtitle + '</p>' +
+                    '</div>';
+                container.appendChild(div);
+            });
+        }
+
+        function renderProfile() {
+            const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+            const box = document.getElementById('profile-content');
+            if (user) {
+                const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ');
+                box.innerHTML =
+                    '<p><strong>Статус:</strong> Зарегистрирован (Telegram)</p>' +
+                    '<p><strong>Имя:</strong> ' + (fullName || 'Без имени') + '</p>' +
+                    '<p><strong>ID:</strong> ' + user.id + '</p>';
+            } else {
+                box.innerHTML =
+                    '<p><strong>Статус:</strong> Предпросмотр (открыто вне Telegram)</p>' +
+                    '<p>При открытии через бота <strong>@LiningTeambot</strong> здесь появится ваше имя и статус.</p>';
+            }
+        }
+
+        function cancelPdfRender() {
+            pdfState.token++;
+            if (pdfState.renderTask) {
+                try { pdfState.renderTask.cancel(); } catch (e) {}
+                pdfState.renderTask = null;
+            }
+        }
+
+        function applyZoomToCanvas() {
+            if (!pdfState.canvas) return;
+            const w = pdfState.baseWidth * pdfState.zoom;
+            pdfState.canvas.style.width = w + 'px';
+            pdfState.canvas.style.height = 'auto';
+            const label = document.getElementById('pdf-zoom-label');
+            if (label) label.textContent = Math.round(pdfState.zoom * 100) + '%';
+        }
+
+        function setPdfZoom(z) {
+            pdfState.zoom = Math.min(4, Math.max(1, z));
+            applyZoomToCanvas();
+        }
+
+        function zoomPdf(delta) {
+            setPdfZoom(pdfState.zoom + delta);
+        }
+
+        function resetPdfZoom() {
+            setPdfZoom(1);
+        }
+
+        function pdfPrevPage() {
+            if (pdfState.page > 1) {
+                renderPdfPage(pdfState.page - 1);
+            }
+        }
+
+        function pdfNextPage() {
+            if (pdfState.page < pdfState.total) {
+                renderPdfPage(pdfState.page + 1);
+            }
+        }
+
+        async function renderPdfPage(pageNum) {
+            if (!pdfState.doc) return;
+            const token = pdfState.token;
+            const container = document.getElementById('pdf-pages-container');
+            const info = document.getElementById('pdf-page-info');
+
+            pdfState.page = pageNum;
+
+            if (pdfState.renderTask) {
+                try { pdfState.renderTask.cancel(); } catch (e) {}
+                pdfState.renderTask = null;
+            }
+
+            info.textContent = 'Страница ' + pageNum + ' / ' + pdfState.total;
+
+            try {
+                const page = await pdfState.doc.getPage(pageNum);
+                if (token !== pdfState.token) return;
+
+                const baseViewport = page.getViewport({ scale: 1 });
+                const containerWidth = container.clientWidth ? container.clientWidth - 16 : Math.min(window.innerWidth - 64, 470);
+                const maxCssWidth = Math.max(240, Math.min(containerWidth, 470));
+                pdfState.baseWidth = maxCssWidth;
+
+                const dpr = window.devicePixelRatio || 2;
+                const targetRenderWidth = Math.min(maxCssWidth * 2.6 * dpr, 2400);
+                const renderScale = targetRenderWidth / baseViewport.width;
+                const viewport = page.getViewport({ scale: renderScale });
+
+                const canvas = document.createElement('canvas');
+                canvas.className = 'pdf-page-canvas';
+                canvas.width = Math.floor(viewport.width);
+                canvas.height = Math.floor(viewport.height);
+
+                const ctx = canvas.getContext('2d');
+                const task = page.render({ canvasContext: ctx, viewport: viewport });
+                pdfState.renderTask = task;
+                await task.promise;
+                pdfState.renderTask = null;
+
+                if (token !== pdfState.token) return;
+
+                pdfState.canvas = canvas;
+                applyZoomToCanvas();
+
+                container.innerHTML = '';
+                container.appendChild(canvas);
+
+                document.getElementById('pdf-prev-btn').disabled = pageNum <= 1;
+                document.getElementById('pdf-next-btn').disabled = pageNum >= pdfState.total;
+            } catch (err) {
+                if (token !== pdfState.token) return;
+                if (err && err.name === 'RenderingCancelledException') return;
+                console.error('PDF render error', err);
+                container.innerHTML = '<div class="pdf-status">Не удалось отобразить страницу.</div>';
+            }
+        }
+
+        async function loadPresentation(index) {
+            const pres = presentations[index];
+            const key = index + '|' + pres.file;
+            const container = document.getElementById('pdf-pages-container');
+            const info = document.getElementById('pdf-page-info');
+
+            // Та же презентация уже загружена
+            if (pdfState.key === key && pdfState.doc) {
+                if (!container.querySelector('canvas')) {
+                    await renderPdfPage(pdfState.page || 1);
+                } else {
+                    info.textContent = 'Страница ' + pdfState.page + ' / ' + pdfState.total;
+                }
+                return;
+            }
+
+            cancelPdfRender();
+            const token = ++pdfState.token;
+            pdfState.key = key;
+            pdfState.doc = null;
+            pdfState.canvas = null;
+            pdfState.page = 1;
+            pdfState.total = 0;
+            pdfState.zoom = 1;
+
+            info.textContent = 'Загрузка...';
+            container.innerHTML = '<div class="pdf-status">Загружаем презентацию...</div>';
+            document.getElementById('pdf-zoom-label').textContent = '100%';
+            document.getElementById('pdf-prev-btn').disabled = true;
+            document.getElementById('pdf-next-btn').disabled = true;
+
+            if (window.pdfjsLib) {
+                pdfjsLib.GlobalWorkerOptions.workerSrc =
+                    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            }
+
+            const candidates = [pres.file];
+            if (pres.fallbackFile) candidates.push(pres.fallbackFile);
+
+            let doc = null;
+            let usedUrl = null;
+
+            for (let i = 0; i < candidates.length; i++) {
+                if (token !== pdfState.token) return;
+                const candidate = candidates[i];
+                try {
+                    if (!window.pdfjsLib) throw new Error('PDF.js не загружен');
+                    const url = encodeURI('./' + candidate);
+                    const loadingTask = pdfjsLib.getDocument(url);
+                    doc = await loadingTask.promise;
+                    if (token !== pdfState.token) {
+                        try { doc.destroy(); } catch (e) {}
+                        return;
+                    }
+                    usedUrl = url;
+                    break;
+                } catch (e) {
+                    if (token !== pdfState.token) return;
+                    console.warn('Не удалось загрузить:', candidate, e);
+                }
+            }
+
+            if (token !== pdfState.token) return;
+
+            if (!doc) {
+                info.textContent = 'Файл не найден';
+                container.innerHTML =
+                    '<div class="pdf-status">Файл презентации ещё не загружен на сервер.<br>Ожидается: <b>' +
+                    pres.file + '</b></div>';
+                return;
+            }
+
+            pdfState.doc = doc;
+            pdfState.total = doc.numPages;
+            pdfState.page = 1;
+            pdfState.zoom = 1;
+
+            await renderPdfPage(1);
+        }
+
+        // Pinch-to-zoom + двойной тап
+        (function initPinchZoom() {
+            const el = document.getElementById('pdf-pages-container');
+            if (!el) return;
+
+            let pinchStartDist = 0;
+            let pinchStartZoom = 1;
+            let pinchStartMid = null;
+            let pinchStartScroll = null;
+            let lastTap = 0;
+
+            function dist(a, b) {
+                const dx = a.clientX - b.clientX;
+                const dy = a.clientY - b.clientY;
+                return Math.sqrt(dx * dx + dy * dy);
+            }
+
+            el.addEventListener('touchstart', function (e) {
+                if (e.touches.length === 2) {
+                    pinchStartDist = dist(e.touches[0], e.touches[1]);
+                    pinchStartZoom = pdfState.zoom;
+                    const rect = el.getBoundingClientRect();
+                    pinchStartMid = {
+                        x: (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left,
+                        y: (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top
+                    };
+                    pinchStartScroll = { left: el.scrollLeft, top: el.scrollTop };
+                } else if (e.touches.length === 1) {
+                    const now = Date.now();
+                    if (now - lastTap < 300) {
+                        setPdfZoom(pdfState.zoom > 1 ? 1 : 2);
+                    }
+                    lastTap = now;
+                }
+            }, { passive: true });
+
+            el.addEventListener('touchmove', function (e) {
+                if (e.touches.length === 2) {
+                    e.preventDefault();
+                    const d = dist(e.touches[0], e.touches[1]);
+                    if (pinchStartDist > 0) {
+                        const ratio = d / pinchStartDist;
+                        let newZoom = pinchStartZoom * ratio;
+                        newZoom = Math.min(4, Math.max(1, newZoom));
+                        if (Math.abs(newZoom - pdfState.zoom) > 0.01) {
+                            pdfState.zoom = newZoom;
+                            applyZoomToCanvas();
+                            if (pinchStartScroll && pinchStartMid) {
+                                const factor = newZoom / pinchStartZoom;
+                                const targetLeft = (pinchStartScroll.left + pinchStartMid.x) * factor - pinchStartMid.x;
+                                const targetTop = (pinchStartScroll.top + pinchStartMid.y) * factor - pinchStartMid.y;
+                                el.scrollLeft = Math.max(0, targetLeft);
+                                el.scrollTop = Math.max(0, targetTop);
+                            }
+                        }
+                    }
+                }
+            }, { passive: false });
+
+            el.addEventListener('touchend', function (e) {
+                if (e.touches.length < 2) {
+                    pinchStartDist = 0;
+                    pinchStartMid = null;
+                    pinchStartScroll = null;
+                }
+            });
+        })();
+
+        function showView(view) {
+            if (view !== 'presentation-detail') {
+                cancelPdfRender();
+            }
+
+            ['menu', 'presentations', 'presentation-detail', 'tech', 'instructions', 'history', 'profile'].forEach(function (v) {
+                const el = document.getElementById('view-' + v);
+                if (el) el.classList.add('hidden');
+            });
+
+            const target = document.getElementById('view-' + view);
+            if (target) target.classList.remove('hidden');
+
+            document.getElementById('btn-home').classList.toggle('active', view === 'menu');
+            document.getElementById('btn-profile').classList.toggle('active', view === 'profile');
+            document.getElementById('btn-back').disabled = viewStack.length <= 1;
+
+            if (view === 'presentation-detail') {
+                const pres = presentations[currentPresentationIndex];
+                document.getElementById('presentation-view-title').textContent = pres.title;
+                loadPresentation(currentPresentationIndex);
+            }
+        }
+
+        function navigate(view) {
+            if (view === 'profile') {
+                renderProfile();
+            }
+            viewStack.push(view);
+            showView(view);
+        }
+
+        function goBack() {
+            if (viewStack.length > 1) {
+                viewStack.pop();
+                const prev = viewStack[viewStack.length - 1];
+                if (prev === 'profile') renderProfile();
+                showView(prev);
+            }
+        }
+
+        function goHome() {
+            viewStack = ['menu'];
+            showView('menu');
+        }
+
+        renderPresentationsList();
+        initHistoryMedia();
+        showView('menu');
+    </script>
+</body>
+</html>
