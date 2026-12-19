@@ -7,7 +7,6 @@
     <style>
         :root {
             --bg-dark: #0a0a0a;
-            --bg-panel: #161616;
             --brand-red: #e30613;
             --white: #ffffff;
             --anim-fast: 0.14s;
@@ -21,7 +20,7 @@
             margin: 0;
             padding: 0;
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-dark);
+            background: var(--bg-dark);
             color: var(--white);
             min-height: 100vh;
         }
@@ -41,7 +40,7 @@
         @keyframes cardIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
 
         header {
-            background-color: var(--white);
+            background: var(--white);
             border-bottom: 4px solid var(--brand-red);
             padding: 16px;
             display: flex;
@@ -59,7 +58,6 @@
             font-size: 28px;
             letter-spacing: 1px;
             line-height: 1;
-            text-align: center;
         }
 
         main {
@@ -67,7 +65,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 26px 16px 30px 16px;
+            padding: 26px 16px 30px;
             width: 100%;
         }
 
@@ -81,7 +79,7 @@
         }
 
         .menu-btn {
-            background-color: var(--white);
+            background: var(--white);
             color: var(--brand-red);
             border: 3px solid var(--brand-red);
             padding: 0 16px;
@@ -97,14 +95,14 @@
             cursor: pointer;
             transform: skewX(-20deg);
             box-shadow: 0 0 14px rgba(227, 6, 19, 0.65), 0 0 28px rgba(227, 6, 19, 0.3);
-            transition: transform var(--anim-fast) var(--ease-out), background-color var(--anim-fast) ease, box-shadow var(--anim-fast) ease;
+            transition: transform var(--anim-fast) var(--ease-out), background var(--anim-fast), box-shadow var(--anim-fast);
         }
 
         .menu-btn span { display: inline-block; transform: skewX(20deg); }
 
         .menu-btn:active {
             transform: skewX(-20deg) scale(0.95);
-            background-color: #f3f3f3;
+            background: #f3f3f3;
             box-shadow: 0 0 22px rgba(227, 6, 19, 0.95), 0 0 40px rgba(227, 6, 19, 0.45);
         }
 
@@ -115,8 +113,21 @@
         #view-menu:not(.hidden) .menu-btn:nth-child(3) { animation-delay: 0.13s; }
         #view-menu:not(.hidden) .menu-btn:nth-child(4) { animation-delay: 0.18s; }
 
-        .section-view { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 14px; }
+        .section-view {
+            width: 100%;
+            max-width: 520px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
         .section-view:not(.hidden) { animation: viewFadeUp var(--anim-med) var(--ease-out) backwards; }
+
+        /* Просмотр презентации на всю ширину/высоту */
+        #view-presentation-detail {
+            max-width: none;
+            padding: 0;
+        }
 
         .section-title {
             font-size: 20px;
@@ -124,13 +135,12 @@
             text-transform: uppercase;
             letter-spacing: 0.5px;
             text-align: center;
-            margin: 0 0 8px 0;
-            color: var(--white);
+            margin: 0 0 8px;
             text-shadow: 0 0 12px rgba(227, 6, 19, 0.6);
         }
 
         .file-card {
-            background-color: var(--white);
+            background: var(--white);
             color: #222;
             border: 2px solid var(--brand-red);
             padding: 16px;
@@ -139,12 +149,11 @@
             display: flex;
             align-items: center;
             gap: 12px;
-            transition: transform var(--anim-fast) var(--ease-out), background-color var(--anim-fast) ease, box-shadow var(--anim-fast) ease;
+            transition: transform var(--anim-fast) var(--ease-out), background var(--anim-fast), box-shadow var(--anim-fast);
             animation: cardIn var(--anim-med) var(--ease-out) backwards;
         }
 
-        .file-card:active { transform: scale(0.97); background-color: #f7f7f7; box-shadow: 0 0 20px rgba(227, 6, 19, 0.7); }
-
+        .file-card:active { transform: scale(0.97); background: #f7f7f7; box-shadow: 0 0 20px rgba(227, 6, 19, 0.7); }
         #presentations-list .file-card:nth-child(1) { animation-delay: 0.02s; }
         #presentations-list .file-card:nth-child(2) { animation-delay: 0.07s; }
         #presentations-list .file-card:nth-child(3) { animation-delay: 0.12s; }
@@ -161,45 +170,39 @@
             box-shadow: 0 0 8px rgba(227, 6, 19, 0.5);
         }
 
-        .file-info h3 { margin: 0 0 4px 0; font-size: 15px; font-weight: 800; color: #111; }
+        .file-info h3 { margin: 0 0 4px; font-size: 15px; font-weight: 800; color: #111; }
         .file-info p { margin: 0; font-size: 13px; color: #555; }
 
         .test-box {
             width: 100%;
-            max-width: 500px;
             margin-top: 60px;
             text-align: center;
             font-size: 32px;
             font-weight: 900;
             text-transform: uppercase;
             letter-spacing: 2px;
-            color: var(--white);
             text-shadow: 0 0 16px rgba(227, 6, 19, 0.75);
         }
 
         .pdf-viewer-card {
-            background-color: var(--white);
-            padding: 10px;
+            background: var(--white);
             border: 2px solid var(--brand-red);
             box-shadow: 0 0 16px rgba(227, 6, 19, 0.4);
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            width: 100%;
         }
 
         .pdf-toolbar {
             display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
+            justify-content: center;
             align-items: center;
             gap: 8px;
             color: #111;
             font-size: 13px;
             font-weight: 800;
-            padding: 0 2px;
+            padding: 8px;
         }
-
-        .pdf-group { display: flex; align-items: center; gap: 6px; }
 
         .pdf-control-btn {
             background: #111;
@@ -209,49 +212,42 @@
             font-size: 14px;
             font-weight: 900;
             cursor: pointer;
-            line-height: 1;
             min-width: 34px;
-            text-align: center;
         }
 
         .pdf-control-btn:active { background: var(--brand-red); }
-        .pdf-control-btn:disabled { opacity: 0.35; cursor: default; }
-
         #pdf-zoom-label { min-width: 44px; text-align: center; color: #111; }
-        #pdf-page-info { color: #111; min-width: 92px; text-align: center; }
 
+        /* Контейнер PDF: вся ширина и высота, скролл лентой */
         #pdf-pages-container {
-            display: block;
             background: #111;
             padding: 8px;
-            min-height: 320px;
-            max-height: 68vh;
             overflow: auto;
             -webkit-overflow-scrolling: touch;
             touch-action: pan-x pan-y;
-            position: relative;
+            min-height: 65vh;
         }
 
         .pdf-page-canvas {
             display: block;
-            margin: 0 auto;
+            margin: 0 auto 10px;
             height: auto;
             background: #fff;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
         }
 
         .pdf-status { color: #eee; font-size: 14px; text-align: center; padding: 20px; line-height: 1.5; }
 
         .viewer-fallback {
             width: 100%;
-            height: 62vh;
+            height: 70vh;
             border: 1px solid #444;
             background: #f8f8f8;
             display: block;
         }
 
         .profile-box, .history-card {
-            background-color: var(--white);
+            background: var(--white);
             color: #222;
             padding: 18px;
             border: 2px solid var(--brand-red);
@@ -260,13 +256,12 @@
             line-height: 1.6;
         }
 
-        .history-card h3 { margin: 0 0 10px 0; font-size: 17px; font-weight: 900; color: var(--brand-red); text-transform: uppercase; }
-        .history-card p { margin: 0 0 10px 0; }
+        .history-card h3 { margin: 0 0 10px; font-size: 17px; font-weight: 900; color: var(--brand-red); text-transform: uppercase; }
+        .history-card p { margin: 0 0 10px; }
         .history-card p:last-child { margin-bottom: 0; }
 
         .history-hero {
-            background-color: #000;
-            color: var(--white);
+            background: #000;
             border: 2px solid var(--brand-red);
             padding: 26px 16px;
             text-align: center;
@@ -286,7 +281,7 @@
         .history-media-slot img { width: 100%; height: auto; display: block; }
         .history-media-slot.hidden { display: none !important; }
 
-        .pillars-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        .pillars-grid { display: grid; gap: 10px; }
         .pillar-item { border-left: 4px solid var(--brand-red); padding-left: 10px; }
         .pillar-item strong { display: block; color: var(--brand-red); font-size: 13px; text-transform: uppercase; margin-bottom: 2px; }
 
@@ -295,10 +290,9 @@
             bottom: 0;
             left: 0;
             right: 0;
-            width: 100%;
             height: 72px;
             padding-bottom: env(safe-area-inset-bottom, 8px);
-            background-color: var(--white);
+            background: var(--white);
             border-top: 4px solid var(--brand-red);
             display: flex;
             justify-content: space-around;
@@ -314,13 +308,12 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
             gap: 3px;
             font-size: 12px;
             font-weight: 800;
             cursor: pointer;
             padding: 6px 18px;
-            transition: color var(--anim-fast) ease;
+            transition: color var(--anim-fast);
         }
 
         .bottom-btn svg { width: 24px; height: 24px; fill: currentColor; transition: transform var(--anim-fast) var(--ease-out); }
@@ -330,694 +323,218 @@
         .bottom-btn:disabled { opacity: 0.35; cursor: default; }
 
         .hidden { display: none !important; }
-
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
-        }
     </style>
 </head>
 <body>
 
-    <header>
-        <div class="logo-text">Li-Ning</div>
-    </header>
+<header>
+    <div class="logo-text">Li-Ning</div>
+</header>
 
-    <main>
-        <div id="view-menu" class="menu-buttons">
-            <button class="menu-btn" onclick="navigate('presentations')">
-                <span>Презентации<br>по продукту</span>
-            </button>
-            <button class="menu-btn" onclick="navigate('tech')">
-                <span>Технологии</span>
-            </button>
-            <button class="menu-btn" onclick="navigate('instructions')">
-                <span>Инструкции</span>
-            </button>
-            <button class="menu-btn" onclick="navigate('history')">
-                <span>История<br>компании</span>
-            </button>
+<main>
+    <div id="view-menu" class="menu-buttons">
+        <button class="menu-btn" onclick="navigate('presentations')"><span>Презентации<br>по продукту</span></button>
+        <button class="menu-btn" onclick="navigate('tech')"><span>Технологии</span></button>
+        <button class="menu-btn" onclick="navigate('instructions')"><span>Инструкции</span></button>
+        <button class="menu-btn" onclick="navigate('history')"><span>История<br>компании</span></button>
+    </div>
+
+    <div id="view-presentations" class="section-view hidden">
+        <h2 class="section-title">Презентации по продукту</h2>
+        <div id="presentations-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+
+    <div id="view-presentation-detail" class="section-view hidden">
+        <h2 class="section-title" id="presentation-view-title"></h2>
+        <div class="pdf-viewer-card">
+            <div class="pdf-toolbar">
+                <button class="pdf-control-btn" onclick="zoomPdf(-0.25)">−</button>
+                <span id="pdf-zoom-label">100%</span>
+                <button class="pdf-control-btn" onclick="resetPdfZoom()">1:1</button>
+                <button class="pdf-control-btn" onclick="zoomPdf(0.25)">+</button>
+            </div>
+            <div id="pdf-pages-container">
+                <div class="pdf-status">Загружаем презентацию...</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-tech" class="section-view hidden">
+        <div class="test-box">Тест</div>
+    </div>
+
+    <div id="view-instructions" class="section-view hidden">
+        <div class="test-box">Тест</div>
+    </div>
+
+    <div id="view-history" class="section-view hidden">
+        <div class="history-hero">
+            <h2>История компании</h2>
+            <div class="sub">ЛИ НИН · LI-NING</div>
         </div>
 
-        <div id="view-presentations" class="section-view hidden">
-            <h2 class="section-title">Презентации по продукту</h2>
-            <div id="presentations-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+        <div class="history-card">
+            <h3>Ли Нин — основатель бренда</h3>
+            <p>Ли Нин родился 8 сентября 1963 года — китайский гимнаст и предприниматель, трёхкратный олимпийский чемпион 1984 года, двукратный чемпион мира. Основатель компании Li-Ning, производящей спортивную одежду.</p>
+            <p>Самый титулованный китайский гимнаст в истории мужской китайской гимнастики — выиграл 6 медалей на Олимпийских играх и 11 медалей на чемпионатах мира.</p>
         </div>
 
-        <div id="view-presentation-detail" class="section-view hidden">
-            <h2 class="section-title" id="presentation-view-title"></h2>
+        <div class="history-card">
+            <h3>Начало пути</h3>
+            <p>Отец Ли Нина был учителем музыки, поэтому с ранних лет стал развивать у сына музыкальный талант. Когда в 6 лет из-за травмы голосовых связок Ли Нин на несколько дней потерял возможность петь, он решил начать заниматься на турнике.</p>
+            <p>Он стал активно заниматься гимнастикой и уже в 1971 году в возрасте 8 лет попал в команду Гуанси-Чжуанского автономного района по спортивной гимнастике.</p>
+            <p>Тренером, который сразу оценил скорость и мастерство гимнаста, был Джанг Джиен, и, как покажет время, именно он будет сопровождать Ли на протяжении всей его карьеры.</p>
+            <p>Несмотря на отличительное упорство и настойчивость в достижении цели, многие считали Ли неуправляемым, непослушным, что и отталкивало от него спортивных чиновников. Только благодаря настоятельной протекции тренера и несомненной атлетической подготовке, Ли смог попасть в национальную сборную Китая по спортивной гимнастике в 1980 году. На тот момент ему было всего 17 лет и его профессиональная карьера только начиналась.</p>
+        </div>
 
-            <div class="pdf-viewer-card">
-                <div class="pdf-toolbar">
-                    <div class="pdf-group">
-                        <button class="pdf-control-btn" id="pdf-prev-btn" onclick="pdfPrevPage()">‹</button>
-                        <span id="pdf-page-info">Загрузка...</span>
-                        <button class="pdf-control-btn" id="pdf-next-btn" onclick="pdfNextPage()">›</button>
-                    </div>
-                    <div class="pdf-group">
-                        <button class="pdf-control-btn" onclick="zoomPdf(-0.25)">−</button>
-                        <span id="pdf-zoom-label">100%</span>
-                        <button class="pdf-control-btn" onclick="resetPdfZoom()">1:1</button>
-                        <button class="pdf-control-btn" onclick="zoomPdf(0.25)">+</button>
-                    </div>
+        <div class="history-media-slot hidden" id="history-media-3">
+            <img alt="Файл 3" onerror="tryNextExtension(this, 3)">
+        </div>
+
+        <div class="history-card">
+            <h3>Первые победы и титул «Принц Гимнастики»</h3>
+            <p>Первую победу за пределами Поднебесной Ли Нин одержал на Международной универсиаде, которая проходила в Бухаресте в 1981 году. Там юный атлет из Китая занял первые места в вольных упражнениях и в дисциплине «конь». Также в 1981 году он завоевал бронзу на чемпионате в Москве (СССР).</p>
+            <p>В 1982 году Ли Нин завоевал 4 золотых медали в Дели на Азиатских играх. Почувствовав вкус побед, он готовился к новым соревнованиям ещё яростнее.</p>
+            <p>Свой легендарный титул «Принц Гимнастики» Ли Нин получил на 66-м кубке мира в 1982 году в Загребе (Хорватия). Его выступления поразили публику и судейский состав. Атлет выиграл 6 золотых медалей из 7 возможных дисциплин и навсегда вошёл в историю мирового спорта.</p>
+            <p>После ошеломительной победы в 1982 году в Хорватии Ли Нин и его тренер Джанг Джиен начали активную подготовку к Олимпийским играм, на которых Ли следовало подтвердить свой титул на мировой арене.</p>
+            <p>Олимпийские игры 1984 года были первыми для Китая, поэтому за всеми успехами и неудачами пристально наблюдала вся страна, что не могло не сказаться на моральной нагрузке команды и Ли Нина в частности.</p>
+            <p>Как результат упорных тренировок, Ли завоевал 6 медалей, из которых:</p>
+            <p>• 3 золотые медали — упражнение «кольца», «вольное упражнение», «конь»;<br>
+               • 2 серебряные медали — «Опорный прыжок» и командная награда;<br>
+               • 1 бронзовая — «Параллельные брусья».</p>
+            <p>На этой Олимпиаде Ли Нин стал спортсменом с наибольшим количеством медалей, чем окончательно утвердил свой титул «Принц Гимнастики» и вошёл в список величайших спортсменов всех времён.</p>
+        </div>
+
+        <div class="history-card">
+            <h3>Завершение карьеры и рождение бренда</h3>
+            <p>Несмотря на то, что спортивная карьера гимнаста в среднем длится около 10 лет, Ли Нин участвовал и побеждал в соревнованиях около 17 лет. За эти годы он выиграл 14 чемпионатов мира и 106 золотых медалей на соревнованиях в Китае и за рубежом.</p>
+            <p>К 1988 году Ли получил множество травм и решил завершить спортивную карьеру, когда руководство сборной Китая вынудило его возглавить команду на предстоящих Олимпийских играх в Сеуле. Выступление оказалось провальным для всей сборной: травма лодыжки стала причиной плохого выступления Ли Нина, и команда вернулась на родину с 2 медалями.</p>
+            <p>После этих событий Ли объявил об окончательном завершении своей карьеры. В 1988 году Ли Нин покинул большой спорт, но навсегда запечатлел своё наследие в истории мировой гимнастики — он лично разработал несколько гимнастических движений, которые до сих пор применяют гимнасты всего мира: «Кольца Ли Нина 2С», «Кольца Ли Нина В» и «Конь Ли Нина D».</p>
+            <p>Выбор вариантов для дальнейшего развития у бывшего спортсмена был незавидный — или становиться тренером, как большинство бывших спортсменов, или искать работу во всевозможных спортивных организациях.</p>
+            <p>Но уже тогда у Ли появилось чёткое видение своего будущего дела. На международных турнирах он неоднократно сталкивался со всевозможной экипировкой спортивных брендов. Его поражала технологичность, удобство и красота. Ли Нин любил спорт, понимал суть спортивного мастерства и то, как спорт меняет качество жизни людей. Тогда он и решил создать бренд, который объединит людей вокруг спорта и предоставит китайским спортсменам национальный бренд для выступлений на мировой арене.</p>
+            <p>Li-Ning — это китайская компания по производству спортивной обуви, одежды, снаряжения и аксессуаров. Она была основана в 1990 году с целью создания национальной формы, в которой атлеты смогли бы представлять Китай и её культуру на Олимпийских играх. Спустя 30 лет это намерение привело к появлению известной во всём мире марки, находящейся на передовой дизайна и технологий двадцать первого века.</p>
+            <p>На сегодняшний день Li-Ning является первым и пока единственным китайским брендом спортивной одежды, принявшим участие на Неделе моды.</p>
+        </div>
+
+        <div class="history-card">
+            <h3>Цель, слоган, миссия и ценности</h3>
+            <div class="pillars-grid">
+                <div class="pillar-item">
+                    <strong>Цель</strong>
+                    Быть самым известным, стильным и ведущим мировым спортивным брендом из Китая.
                 </div>
-                <div id="pdf-pages-container">
-                    <div class="pdf-status">Загружаем презентацию...</div>
+                <div class="pillar-item">
+                    <strong>Слоган</strong>
+                    ВСЁ ВОЗМОЖНО
                 </div>
-            </div>
-        </div>
-
-        <div id="view-tech" class="section-view hidden">
-            <div class="test-box">Тест</div>
-        </div>
-
-        <div id="view-instructions" class="section-view hidden">
-            <div class="test-box">Тест</div>
-        </div>
-
-        <div id="view-history" class="section-view hidden">
-            <div class="history-hero">
-                <h2>История компании</h2>
-                <div class="sub">ЛИ НИН · LI-NING</div>
-            </div>
-
-            <div class="history-card">
-                <h3>Ли Нин — основатель бренда</h3>
-                <p>Ли Нин родился 8 сентября 1963 года — китайский гимнаст и предприниматель, трёхкратный олимпийский чемпион 1984 года, двукратный чемпион мира. Основатель компании Li-Ning, производящей спортивную одежду.</p>
-                <p>Самый титулованный китайский гимнаст в истории мужской китайской гимнастики — выиграл 6 медалей на Олимпийских играх и 11 медалей на чемпионатах мира.</p>
-            </div>
-
-            <div class="history-card">
-                <h3>Начало пути</h3>
-                <p>Отец Ли Нина был учителем музыки, поэтому с ранних лет стал развивать у сына музыкальный талант. Когда в 6 лет из-за травмы голосовых связок Ли Нин на несколько дней потерял возможность петь, он решил начать заниматься на турнике.</p>
-                <p>Он стал активно заниматься гимнастикой и уже в 1971 году в возрасте 8 лет попал в команду Гуанси-Чжуанского автономного района по спортивной гимнастике.</p>
-                <p>Тренером, который сразу оценил скорость и мастерство гимнаста, был Джанг Джиен, и, как покажет время, именно он будет сопровождать Ли на протяжении всей его карьеры.</p>
-                <p>Несмотря на отличительное упорство и настойчивость в достижении цели, многие считали Ли неуправляемым, непослушным, что и отталкивало от него спортивных чиновников. Только благодаря настоятельной протекции тренера и несомненной атлетической подготовке, Ли смог попасть в национальную сборную Китая по спортивной гимнастике в 1980 году. На тот момент ему было всего 17 лет и его профессиональная карьера только начиналась.</p>
-            </div>
-
-            <div class="history-media-slot hidden" id="history-media-3">
-                <img alt="Файл 3" onerror="tryNextExtension(this, 3)">
-            </div>
-
-            <div class="history-card">
-                <h3>Первые победы и титул «Принц Гимнастики»</h3>
-                <p>Первую победу за пределами Поднебесной Ли Нин одержал на Международной универсиаде, которая проходила в Бухаресте в 1981 году. Там юный атлет из Китая занял первые места в вольных упражнениях и в дисциплине «конь». Также в 1981 году он завоевал бронзу на чемпионате в Москве (СССР).</p>
-                <p>В 1982 году Ли Нин завоевал 4 золотых медали в Дели на Азиатских играх. Почувствовав вкус побед, он готовился к новым соревнованиям ещё яростнее.</p>
-                <p>Свой легендарный титул «Принц Гимнастики» Ли Нин получил на 66-м кубке мира в 1982 году в Загребе (Хорватия). Его выступления поразили публику и судейский состав. Атлет выиграл 6 золотых медалей из 7 возможных дисциплин и навсегда вошёл в историю мирового спорта.</p>
-                <p>После ошеломительной победы в 1982 году в Хорватии Ли Нин и его тренер Джанг Джиен начали активную подготовку к Олимпийским играм, на которых Ли следовало подтвердить свой титул на мировой арене.</p>
-                <p>Олимпийские игры 1984 года были первыми для Китая, поэтому за всеми успехами и неудачами пристально наблюдала вся страна, что не могло не сказаться на моральной нагрузке команды и Ли Нина в частности.</p>
-                <p>Как результат упорных тренировок, Ли завоевал 6 медалей, из которых:</p>
-                <p>• 3 золотые медали — упражнение «кольца», «вольное упражнение», «конь»;<br>
-                   • 2 серебряные медали — «Опорный прыжок» и командная награда;<br>
-                   • 1 бронзовая — «Параллельные брусья».</p>
-                <p>На этой Олимпиаде Ли Нин стал спортсменом с наибольшим количеством медалей, чем окончательно утвердил свой титул «Принц Гимнастики» и вошёл в список величайших спортсменов всех времён.</p>
-            </div>
-
-            <div class="history-card">
-                <h3>Завершение карьеры и рождение бренда</h3>
-                <p>Несмотря на то, что спортивная карьера гимнаста в среднем длится около 10 лет, Ли Нин участвовал и побеждал в соревнованиях около 17 лет. За эти годы он выиграл 14 чемпионатов мира и 106 золотых медалей на соревнованиях в Китае и за рубежом.</p>
-                <p>К 1988 году Ли получил множество травм и решил завершить спортивную карьеру, когда руководство сборной Китая вынудило его возглавить команду на предстоящих Олимпийских играх в Сеуле. Выступление оказалось провальным для всей сборной: травма лодыжки стала причиной плохого выступления Ли Нина, и команда вернулась на родину с 2 медалями.</p>
-                <p>После этих событий Ли объявил об окончательном завершении своей карьеры. В 1988 году Ли Нин покинул большой спорт, но навсегда запечатлел своё наследие в истории мировой гимнастики — он лично разработал несколько гимнастических движений, которые до сих пор применяют гимнасты всего мира: «Кольца Ли Нина 2С», «Кольца Ли Нина В» и «Конь Ли Нина D».</p>
-                <p>Выбор вариантов для дальнейшего развития у бывшего спортсмена был незавидный — или становиться тренером, как большинство бывших спортсменов, или искать работу во всевозможных спортивных организациях.</p>
-                <p>Но уже тогда у Ли появилось чёткое видение своего будущего дела. На международных турнирах он неоднократно сталкивался со всевозможной экипировкой спортивных брендов. Его поражала технологичность, удобство и красота. Ли Нин любил спорт, понимал суть спортивного мастерства и то, как спорт меняет качество жизни людей. Тогда он и решил создать бренд, который объединит людей вокруг спорта и предоставит китайским спортсменам национальный бренд для выступлений на мировой арене.</p>
-                <p>Li-Ning — это китайская компания по производству спортивной обуви, одежды, снаряжения и аксессуаров. Она была основана в 1990 году с целью создания национальной формы, в которой атлеты смогли бы представлять Китай и её культуру на Олимпийских играх. Спустя 30 лет это намерение привело к появлению известной во всём мире марки, находящейся на передовой дизайна и технологий двадцать первого века.</p>
-                <p>На сегодняшний день Li-Ning является первым и пока единственным китайским брендом спортивной одежды, принявшим участие на Неделе моды.</p>
-            </div>
-
-            <div class="history-card">
-                <h3>Цель, слоган, миссия и ценности</h3>
-                <div class="pillars-grid">
-                    <div class="pillar-item">
-                        <strong>Цель</strong>
-                        Быть самым известным, стильным и ведущим мировым спортивным брендом из Китая.
-                    </div>
-                    <div class="pillar-item">
-                        <strong>Слоган</strong>
-                        ВСЁ ВОЗМОЖНО
-                    </div>
-                    <div class="pillar-item">
-                        <strong>Миссия</strong>
-                        Позволить спорту зажечь страсть в сердцах людей.
-                    </div>
-                    <div class="pillar-item">
-                        <strong>Ценности</strong>
-                        • Развивать спорт<br>
-                        • Делать всё возможное, чтобы победить<br>
-                        • Индивидуальная и командная синергия<br>
-                        • Идеальная гармония между сотрудниками, организацией, обществом и природой
-                    </div>
+                <div class="pillar-item">
+                    <strong>Миссия</strong>
+                    Позволить спорту зажечь страсть в сердцах людей.
+                </div>
+                <div class="pillar-item">
+                    <strong>Ценности</strong>
+                    • Развивать спорт<br>
+                    • Делать всё возможное, чтобы победить<br>
+                    • Индивидуальная и командная синергия<br>
+                    • Идеальная гармония между сотрудниками, организацией, обществом и природой
                 </div>
             </div>
-
-            <div class="history-card">
-                <h3>Ключевые моменты в истории компании</h3>
-                <p><strong>1989–2003:</strong> Регистрация торговой марки «LI-NING». Спонсор китайской делегации на 11-х Азиатских играх, Олимпийских играх в Барселоне, Атланте и Сиднее. Основан первый центр дизайна, исследований и разработок в Фошань, Гуандун. Установлена корпоративная миссия, видение, ценности, стратегия развития и слоган «Возможно всё».</p>
-                <p><strong>2004–2008:</strong> Открытие центра дизайна одежды, исследований и разработок в Гонконге. Контракт с Испанской баскетбольной ассоциацией. Стратегический альянс с NBA (Шакил О'Нил, Дэймон Джонс). Запущена платформа с технологией «LI-NING BOW». Официальный партнёр Олимпийского комитета Испании.</p>
-                <p><strong>2009–2013:</strong> Объявлено о спонсорстве национальной сборной Китая по бадминтону, настольному теннису, гимнастике, стрельбе и прыжкам в воду. Новый логотип и слоган «Сделай перемены». Награды «100 самых ценных обувных брендов Китая 2010» и «10 лучших китайских предприятий по производству спортивной обуви». 22 золотые медали на Олимпийских играх 2012 в Лондоне.</p>
-                <p><strong>2014–2016:</strong> Экологичная обувь Green in Black получила Germany iF Design Award. Проект LI-NING China 10K Road Racing League. Партнёрство с Danskin (профессиональный танцевальный и спортивный бренд США).</p>
-            </div>
-
-            <div class="history-media-slot hidden" id="history-media-1">
-                <img alt="Файл 1" onerror="tryNextExtension(this, 1)">
-            </div>
-
-            <div class="history-media-slot hidden" id="history-media-2">
-                <img alt="Файл 2" onerror="tryNextExtension(this, 2)">
-            </div>
-
-            <div class="history-card">
-                <h3>Ключевые категории</h3>
-                <p><strong>Training</strong> — технологичная коллекция беговой одежды и обуви (лёгкий бег и марафон).</p>
-                <p><strong>Running</strong> — коллекция одежды и обуви для тренировок в зале и на улице (GYM, Active, Essentials).</p>
-                <p><strong>Basketball</strong> — одежда, вдохновлённая баскетболом (Профессиональный баскетбол, BadFive).</p>
-                <p><strong>Way of Wade</strong> — персональная линия одежды для баскетбола от Дуэйна Уэйда.</p>
-                <p><strong>Trend</strong> — одежда, вдохновлённая баскетболом (Профессиональный баскетбол, BadFive).</p>
-            </div>
-
-            <div class="history-media-slot hidden" id="history-media-4">
-                <img alt="Файл 4" onerror="tryNextExtension(this, 4)">
-            </div>
-
-            <div class="history-media-slot hidden" id="history-media-5">
-                <img alt="Файл 5" onerror="tryNextExtension(this, 5)">
-            </div>
         </div>
 
-        <div id="view-profile" class="section-view hidden">
-            <h2 class="section-title">Профиль сотрудника</h2>
-            <div class="profile-box" id="profile-content"></div>
+        <div class="history-card">
+            <h3>Ключевые моменты в истории компании</h3>
+            <p><strong>1989–2003:</strong> Регистрация торговой марки «LI-NING». Спонсор китайской делегации на 11-х Азиатских играх, Олимпийских играх в Барселоне, Атланте и Сиднее. Основан первый центр дизайна, исследований и разработок в Фошань, Гуандун. Установлена корпоративная миссия, видение, ценности, стратегия развития и слоган «Возможно всё».</p>
+            <p><strong>2004–2008:</strong> Открытие центра дизайна одежды, исследований и разработок в Гонконге. Контракт с Испанской баскетбольной ассоциацией. Стратегический альянс с NBA (Шакил О'Нил, Дэймон Джонс). Запущена платформа с технологией «LI-NING BOW». Официальный партнёр Олимпийского комитета Испании.</p>
+            <p><strong>2009–2013:</strong> Объявлено о спонсорстве национальной сборной Китая по бадминтону, настольному теннису, гимнастике, стрельбе и прыжкам в воду. Новый логотип и слоган «Сделай перемены». Награды «100 самых ценных обувных брендов Китая 2010» и «10 лучших китайских предприятий по производству спортивной обуви». 22 золотые медали на Олимпийских играх 2012 в Лондоне.</p>
+            <p><strong>2014–2016:</strong> Экологичная обувь Green in Black получила Germany iF Design Award. Проект LI-NING China 10K Road Racing League. Партнёрство с Danskin (профессиональный танцевальный и спортивный бренд США).</p>
         </div>
-    </main>
 
-    <nav class="bottom-nav">
-        <button class="bottom-btn" id="btn-back" onclick="goBack()">
-            <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
-            Назад
-        </button>
-        <button class="bottom-btn" id="btn-home" onclick="goHome()">
-            <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
-            Домой
-        </button>
-        <button class="bottom-btn" id="btn-profile" onclick="navigate('profile')">
-            <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.33 0-10 1.67-10 5v2h20v-2c0-3.33-6.67-5-10-5z"/></svg>
-            Профиль
-        </button>
-    </nav>
+        <div class="history-media-slot hidden" id="history-media-1">
+            <img alt="Файл 1" onerror="tryNextExtension(this, 1)">
+        </div>
 
-    <script>
-        // Безопасное получение Telegram WebApp (не падает, если внешний скрипт не загрузился)
-        function getTg() {
-            try {
-                if (window.Telegram && window.Telegram.WebApp) return window.Telegram.WebApp;
-            } catch (e) {}
-            return null;
+        <div class="history-media-slot hidden" id="history-media-2">
+            <img alt="Файл 2" onerror="tryNextExtension(this, 2)">
+        </div>
+
+        <div class="history-card">
+            <h3>Ключевые категории</h3>
+            <p><strong>Training</strong> — технологичная коллекция беговой одежды и обуви (лёгкий бег и марафон).</p>
+            <p><strong>Running</strong> — коллекция одежды и обуви для тренировок в зале и на улице (GYM, Active, Essentials).</p>
+            <p><strong>Basketball</strong> — одежда, вдохновлённая баскетболом (Профессиональный баскетбол, BadFive).</p>
+            <p><strong>Way of Wade</strong> — персональная линия одежды для баскетбола от Дуэйна Уэйда.</p>
+            <p><strong>Trend</strong> — одежда, вдохновлённая баскетболом (Профессиональный баскетбол, BadFive).</p>
+        </div>
+
+        <div class="history-media-slot hidden" id="history-media-4">
+            <img alt="Файл 4" onerror="tryNextExtension(this, 4)">
+        </div>
+
+        <div class="history-media-slot hidden" id="history-media-5">
+            <img alt="Файл 5" onerror="tryNextExtension(this, 5)">
+        </div>
+    </div>
+
+    <div id="view-profile" class="section-view hidden">
+        <h2 class="section-title">Профиль сотрудника</h2>
+        <div class="profile-box" id="profile-content"></div>
+    </div>
+</main>
+
+<nav class="bottom-nav">
+    <button class="bottom-btn" id="btn-back" onclick="goBack()">
+        <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+        Назад
+    </button>
+    <button class="bottom-btn" id="btn-home" onclick="goHome()">
+        <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        Домой
+    </button>
+    <button class="bottom-btn" id="btn-profile" onclick="navigate('profile')">
+        <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.33 0-10 1.67-10 5v2h20v-2c0-3.33-6.67-5-10-5z"/></svg>
+        Профиль
+    </button>
+</nav>
+
+<script>
+    function getTg() {
+        try { if (window.Telegram && window.Telegram.WebApp) return window.Telegram.WebApp; } catch (e) {}
+        return null;
+    }
+
+    (function initTelegram() {
+        const tg = getTg();
+        if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+    })();
+
+    const presentations = [
+        { title: "Стефан Карри", subtitle: "Подборка по линейке Стефана Карри", file: "stephen_curry.pdf" },
+        { title: "26Q4 SEASON PRODUCT", subtitle: "Q4 Season Product · Visual Merchandising · Winter 2026", file: "26Q4_SEASON_PRODUCT_RU.pdf" },
+        { title: "26Q3 ТРЕНИНГ ПО ПРОДУКТУ", subtitle: "Outdoor, Running, Basket, BAD5, Fitness", file: "26Q3_training_material_Outdoor,_Running,_Basket,_BAD5,_Fitness.pdf", fallbackFile: "26Q3_training_material.pdf" }
+    ];
+
+    const historyExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+    const pdfState = {
+        doc: null, key: null, zoom: 1, baseWidth: 320, token: 0,
+        renderTask: null, canvases: [], lib: null, loadingLib: false
+    };
+
+    let currentPresentationIndex = 0;
+    let viewStack = ['menu'];
+
+    // История: подстановка фото 1–5
+    function initHistoryMedia() {
+        for (let i = 1; i <= 5; i++) {
+            const slot = document.getElementById('history-media-' + i);
+            const img = slot && slot.querySelector('img');
+            if (!slot || !img) continue;
+            slot.classList.remove('hidden');
+            img.src = './' + i + '.' + historyExtensions[0];
         }
+    }
 
-        (function initTelegram() {
-            const tg = getTg();
-            if (tg) {
-                try { tg.ready(); } catch (e) {}
-                try { tg.expand(); } catch (e) {}
-            }
-        })();
-
-        const presentations = [
-            {
-                title: "Стефан Карри",
-                subtitle: "Подборка по линейке Стефана Карри",
-                file: "stephen_curry.pdf"
-            },
-            {
-                title: "26Q4 SEASON PRODUCT",
-                subtitle: "Q4 Season Product · Visual Merchandising · Winter 2026",
-                file: "26Q4_SEASON_PRODUCT_RU.pdf"
-            },
-            {
-                title: "26Q3 ТРЕНИНГ ПО ПРОДУКТУ",
-                subtitle: "Outdoor, Running, Basket, BAD5, Fitness",
-                file: "26Q3_training_material_Outdoor,_Running,_Basket,_BAD5,_Fitness.pdf",
-                fallbackFile: "26Q3_training_material.pdf"
-            }
-        ];
-
-        const historyExtensions = ['jpg', 'jpeg', 'png', 'webp'];
-
-        let currentPresentationIndex = 0;
-        let viewStack = ['menu'];
-
-        const pdfState = {
-            doc: null,
-            key: null,
-            page: 1,
-            total: 0,
-            zoom: 1,
-            baseWidth: 320,
-            token: 0,
-            renderTask: null,
-            canvas: null,
-            lib: null,
-            loadingLib: false
-        };
-
-        function initHistoryMedia() {
-            for (let i = 1; i <= 5; i++) {
-                const slot = document.getElementById('history-media-' + i);
-                const img = slot ? slot.querySelector('img') : null;
-                if (!slot || !img) continue;
-                slot.classList.remove('hidden');
-                img.src = './' + i + '.' + historyExtensions[0];
-            }
-        }
-
-        function tryNextExtension(imgEl, fileNumber) {
-            const srcParts = imgEl.src.split('.');
-            const currentExt = (srcParts[srcParts.length - 1] || '').toLowerCase();
-            const idx = historyExtensions.indexOf(currentExt);
-            const nextIdx = idx + 1;
-
-            if (nextIdx < historyExtensions.length) {
-                imgEl.src = './' + fileNumber + '.' + historyExtensions[nextIdx];
-            } else {
-                const slot = imgEl.closest('.history-media-slot');
-                if (slot) slot.classList.add('hidden');
-            }
-        }
-
-        function renderPresentationsList() {
-            const container = document.getElementById('presentations-list');
-            if (!container) return;
-            container.innerHTML = '';
-            presentations.forEach(function (pres, idx) {
-                const div = document.createElement('div');
-                div.className = 'file-card';
-                div.onclick = function () {
-                    currentPresentationIndex = idx;
-                    navigate('presentation-detail');
-                };
-                div.innerHTML =
-                    '<div class="file-icon">PDF</div>' +
-                    '<div class="file-info">' +
-                        '<h3>' + pres.title + '</h3>' +
-                        '<p>' + pres.subtitle + '</p>' +
-                    '</div>';
-                container.appendChild(div);
-            });
-        }
-
-        function renderProfile() {
-            const box = document.getElementById('profile-content');
-            if (!box) return;
-            const tg = getTg();
-            const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
-
-            if (user) {
-                const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ');
-                box.innerHTML =
-                    '<p><strong>Статус:</strong> Зарегистрирован (Telegram)</p>' +
-                    '<p><strong>Имя:</strong> ' + (fullName || 'Без имени') + '</p>' +
-                    '<p><strong>ID:</strong> ' + user.id + '</p>';
-            } else {
-                box.innerHTML =
-                    '<p><strong>Статус:</strong> Предпросмотр (Telegram WebApp не загружен или открыто вне Telegram)</p>' +
-                    '<p>При открытии через бота <strong>@LiningTeambot</strong> здесь появится ваше имя и статус.</p>';
-            }
-        }
-
-        // Динамическая загрузка PDF.js с резервными CDN
-        function loadPdfJs() {
-            if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
-            if (pdfState.lib) return Promise.resolve(pdfState.lib);
-            if (pdfState.loadingLib) {
-                return new Promise(function (resolve, reject) {
-                    const check = setInterval(function () {
-                        if (pdfState.lib) { clearInterval(check); resolve(pdfState.lib); }
-                        if (!pdfState.loadingLib && !pdfState.lib) { clearInterval(check); reject(new Error('PDF.js load failed')); }
-                    }, 200);
-                    setTimeout(function () { clearInterval(check); reject(new Error('timeout')); }, 15000);
-                });
-            }
-
-            pdfState.loadingLib = true;
-            const urls = [
-                'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
-                'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js',
-                'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'
-            ];
-
-            return new Promise(function (resolve, reject) {
-                let i = 0;
-                function tryNext() {
-                    if (i >= urls.length) {
-                        pdfState.loadingLib = false;
-                        reject(new Error('Все CDN недоступны'));
-                        return;
-                    }
-                    const url = urls[i++];
-                    const script = document.createElement('script');
-                    script.src = url;
-                    script.async = true;
-                    let finished = false;
-                    const timer = setTimeout(function () {
-                        if (finished) return;
-                        finished = true;
-                        script.remove();
-                        tryNext();
-                    }, 7000);
-
-                    script.onload = function () {
-                        if (finished) return;
-                        finished = true;
-                        clearTimeout(timer);
-                        if (window.pdfjsLib) {
-                            try {
-                                window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-                                    url.replace('pdf.min.js', 'pdf.worker.min.js');
-                            } catch (e) {}
-                            pdfState.lib = window.pdfjsLib;
-                            pdfState.loadingLib = false;
-                            resolve(window.pdfjsLib);
-                        } else {
-                            tryNext();
-                        }
-                    };
-                    script.onerror = function () {
-                        if (finished) return;
-                        finished = true;
-                        clearTimeout(timer);
-                        script.remove();
-                        tryNext();
-                    };
-                    document.head.appendChild(script);
-                }
-                tryNext();
-            });
-        }
-
-        function cancelPdfRender() {
-            pdfState.token++;
-            if (pdfState.renderTask) {
-                try { pdfState.renderTask.cancel(); } catch (e) {}
-                pdfState.renderTask = null;
-            }
-        }
-
-        function applyZoomToCanvas() {
-            if (!pdfState.canvas) return;
-            const w = pdfState.baseWidth * pdfState.zoom;
-            pdfState.canvas.style.width = w + 'px';
-            pdfState.canvas.style.height = 'auto';
-            const label = document.getElementById('pdf-zoom-label');
-            if (label) label.textContent = Math.round(pdfState.zoom * 100) + '%';
-        }
-
-        function setPdfZoom(z) {
-            pdfState.zoom = Math.min(4, Math.max(1, z));
-            applyZoomToCanvas();
-        }
-
-        function zoomPdf(delta) { setPdfZoom(pdfState.zoom + delta); }
-        function resetPdfZoom() { setPdfZoom(1); }
-
-        function pdfPrevPage() {
-            if (pdfState.page > 1) renderPdfPage(pdfState.page - 1);
-        }
-
-        function pdfNextPage() {
-            if (pdfState.page < pdfState.total) renderPdfPage(pdfState.page + 1);
-        }
-
-        async function renderPdfPage(pageNum) {
-            if (!pdfState.doc) return;
-            const token = pdfState.token;
-            const container = document.getElementById('pdf-pages-container');
-            const info = document.getElementById('pdf-page-info');
-            pdfState.page = pageNum;
-
-            if (pdfState.renderTask) {
-                try { pdfState.renderTask.cancel(); } catch (e) {}
-                pdfState.renderTask = null;
-            }
-
-            info.textContent = 'Страница ' + pageNum + ' / ' + pdfState.total;
-
-            try {
-                const page = await pdfState.doc.getPage(pageNum);
-                if (token !== pdfState.token) return;
-
-                const baseViewport = page.getViewport({ scale: 1 });
-                const containerWidth = container.clientWidth ? container.clientWidth - 16 : Math.min(window.innerWidth - 64, 470);
-                const maxCssWidth = Math.max(240, Math.min(containerWidth, 470));
-                pdfState.baseWidth = maxCssWidth;
-
-                const dpr = window.devicePixelRatio || 2;
-                const targetRenderWidth = Math.min(maxCssWidth * 2.6 * dpr, 2400);
-                const renderScale = targetRenderWidth / baseViewport.width;
-                const viewport = page.getViewport({ scale: renderScale });
-
-                const canvas = document.createElement('canvas');
-                canvas.className = 'pdf-page-canvas';
-                canvas.width = Math.floor(viewport.width);
-                canvas.height = Math.floor(viewport.height);
-
-                const ctx = canvas.getContext('2d');
-                const task = page.render({ canvasContext: ctx, viewport: viewport });
-                pdfState.renderTask = task;
-                await task.promise;
-                pdfState.renderTask = null;
-
-                if (token !== pdfState.token) return;
-
-                pdfState.canvas = canvas;
-                applyZoomToCanvas();
-
-                container.innerHTML = '';
-                container.appendChild(canvas);
-
-                document.getElementById('pdf-prev-btn').disabled = pageNum <= 1;
-                document.getElementById('pdf-next-btn').disabled = pageNum >= pdfState.total;
-            } catch (err) {
-                if (token !== pdfState.token) return;
-                if (err && err.name === 'RenderingCancelledException') return;
-                console.error('PDF render error', err);
-                container.innerHTML = '<div class="pdf-status">Не удалось отобразить страницу.</div>';
-            }
-        }
-
-        function showNativePdfFallback(pres) {
-            const container = document.getElementById('pdf-pages-container');
-            const info = document.getElementById('pdf-page-info');
-            info.textContent = 'Просмотр PDF';
-            document.getElementById('pdf-prev-btn').disabled = true;
-            document.getElementById('pdf-next-btn').disabled = true;
-            const url = encodeURI('./' + pres.file);
-            container.innerHTML =
-                '<iframe class="viewer-fallback" src="' + url + '#view=FitH" title="PDF"></iframe>' +
-                '<div class="pdf-status" style="padding-top:8px;">Встроенный просмотрщик PDF (если страница не видна — откройте файл напрямую в браузере).</div>';
-        }
-
-        async function loadPresentation(index) {
-            const pres = presentations[index];
-            const key = index + '|' + pres.file;
-            const container = document.getElementById('pdf-pages-container');
-            const info = document.getElementById('pdf-page-info');
-
-            if (pdfState.key === key && pdfState.doc) {
-                if (!container.querySelector('canvas')) {
-                    await renderPdfPage(pdfState.page || 1);
-                } else {
-                    info.textContent = 'Страница ' + pdfState.page + ' / ' + pdfState.total;
-                }
-                return;
-            }
-
-            cancelPdfRender();
-            const token = ++pdfState.token;
-            pdfState.key = key;
-            pdfState.doc = null;
-            pdfState.canvas = null;
-            pdfState.page = 1;
-            pdfState.total = 0;
-            pdfState.zoom = 1;
-
-            info.textContent = 'Загрузка PDF...';
-            container.innerHTML = '<div class="pdf-status">Загружаем презентацию...</div>';
-            document.getElementById('pdf-zoom-label').textContent = '100%';
-            document.getElementById('pdf-prev-btn').disabled = true;
-            document.getElementById('pdf-next-btn').disabled = true;
-
-            let lib = null;
-            try {
-                lib = await loadPdfJs();
-            } catch (e) {
-                console.warn('PDF.js недоступен, показываю нативный просмотр', e);
-            }
-
-            if (token !== pdfState.token) return;
-
-            if (!lib) {
-                showNativePdfFallback(pres);
-                return;
-            }
-
-            const candidates = [pres.file];
-            if (pres.fallbackFile) candidates.push(pres.fallbackFile);
-
-            let doc = null;
-            for (let i = 0; i < candidates.length; i++) {
-                if (token !== pdfState.token) return;
-                const candidate = candidates[i];
-                try {
-                    const url = encodeURI('./' + candidate);
-                    const loadingTask = lib.getDocument(url);
-                    doc = await loadingTask.promise;
-                    if (token !== pdfState.token) {
-                        try { doc.destroy(); } catch (e) {}
-                        return;
-                    }
-                    break;
-                } catch (e) {
-                    if (token !== pdfState.token) return;
-                    console.warn('Не удалось загрузить:', candidate, e);
-                }
-            }
-
-            if (token !== pdfState.token) return;
-
-            if (!doc) {
-                info.textContent = 'Файл не найден';
-                container.innerHTML =
-                    '<div class="pdf-status">Файл презентации ещё не загружен на сервер.<br>Ожидается: <b>' +
-                    pres.file + '</b></div>';
-                return;
-            }
-
-            pdfState.doc = doc;
-            pdfState.total = doc.numPages;
-            pdfState.page = 1;
-            pdfState.zoom = 1;
-
-            await renderPdfPage(1);
-        }
-
-        // Pinch-to-zoom + двойной тап
-        (function initPinchZoom() {
-            const el = document.getElementById('pdf-pages-container');
-            if (!el) return;
-
-            let pinchStartDist = 0;
-            let pinchStartZoom = 1;
-            let pinchStartMid = null;
-            let pinchStartScroll = null;
-            let lastTap = 0;
-
-            function dist(a, b) {
-                const dx = a.clientX - b.clientX;
-                const dy = a.clientY - b.clientY;
-                return Math.sqrt(dx * dx + dy * dy);
-            }
-
-            el.addEventListener('touchstart', function (e) {
-                if (e.touches.length === 2) {
-                    pinchStartDist = dist(e.touches[0], e.touches[1]);
-                    pinchStartZoom = pdfState.zoom;
-                    const rect = el.getBoundingClientRect();
-                    pinchStartMid = {
-                        x: (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left,
-                        y: (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top
-                    };
-                    pinchStartScroll = { left: el.scrollLeft, top: el.scrollTop };
-                } else if (e.touches.length === 1) {
-                    const now = Date.now();
-                    if (now - lastTap < 300) {
-                        setPdfZoom(pdfState.zoom > 1 ? 1 : 2);
-                    }
-                    lastTap = now;
-                }
-            }, { passive: true });
-
-            el.addEventListener('touchmove', function (e) {
-                if (e.touches.length === 2) {
-                    e.preventDefault();
-                    const d = dist(e.touches[0], e.touches[1]);
-                    if (pinchStartDist > 0) {
-                        const ratio = d / pinchStartDist;
-                        let newZoom = pinchStartZoom * ratio;
-                        newZoom = Math.min(4, Math.max(1, newZoom));
-                        if (Math.abs(newZoom - pdfState.zoom) > 0.01) {
-                            pdfState.zoom = newZoom;
-                            applyZoomToCanvas();
-                            if (pinchStartScroll && pinchStartMid) {
-                                const factor = newZoom / pinchStartZoom;
-                                const targetLeft = (pinchStartScroll.left + pinchStartMid.x) * factor - pinchStartMid.x;
-                                const targetTop = (pinchStartScroll.top + pinchStartMid.y) * factor - pinchStartMid.y;
-                                el.scrollLeft = Math.max(0, targetLeft);
-                                el.scrollTop = Math.max(0, targetTop);
-                            }
-                        }
-                    }
-                }
-            }, { passive: false });
-
-            el.addEventListener('touchend', function (e) {
-                if (e.touches.length < 2) {
-                    pinchStartDist = 0;
-                    pinchStartMid = null;
-                    pinchStartScroll = null;
-                }
-            });
-        })();
-
-        function showView(view) {
-            if (view !== 'presentation-detail') {
-                cancelPdfRender();
-            }
-
-            ['menu', 'presentations', 'presentation-detail', 'tech', 'instructions', 'history', 'profile'].forEach(function (v) {
-                const el = document.getElementById('view-' + v);
-                if (el) el.classList.add('hidden');
-            });
-
-            const target = document.getElementById('view-' + view);
-            if (target) target.classList.remove('hidden');
-
-            const btnHome = document.getElementById('btn-home');
-            const btnProfile = document.getElementById('btn-profile');
-            const btnBack = document.getElementById('btn-back');
-            if (btnHome) btnHome.classList.toggle('active', view === 'menu');
-            if (btnProfile) btnProfile.classList.toggle('active', view === 'profile');
-            if (btnBack) btnBack.disabled = viewStack.length <= 1;
-
-            if (view === 'presentation-detail') {
-                const pres = presentations[currentPresentationIndex];
-                const titleEl = document.getElementById('presentation-view-title');
-                if (titleEl) titleEl.textContent = pres.title;
-                loadPresentation(currentPresentationIndex);
-            }
-        }
-
-        function navigate(view) {
-            if (view === 'profile') renderProfile();
-            viewStack.push(view);
-            showView(view);
-        }
-
-        function goBack() {
-            if (viewStack.length > 1) {
-                viewStack.pop();
-                const prev = viewStack[viewStack.length - 1];
-                if (prev === 'profile') renderProfile();
-                showView(prev);
-            }
-        }
-
-        function goHome() {
-            viewStack = ['menu'];
-            showView('menu');
-        }
-
-        // Инициализация с защитой, чтобы ошибка любого блока не ломала кнопки
-        try { renderPresentationsList(); } catch (e) { console.error(e); }
-        try { initHistoryMedia(); } catch (e) { console.error(e); }
-        try { showView('menu'); } catch (e) { console.error(e); }
-    </script>
-</body>
-</html>
+    function tryNextExtension(imgEl, fileNumber) {
+        const ext = (imgEl.src.split('.').pop() || '').toLowerCase();
+        const nextIdx = historyExtensions.indexOf(ext) + 1;
+        if (nextIdx < historyExtensions.length) {
+            imgEl.src = './' + fileNumber + '.' + history
