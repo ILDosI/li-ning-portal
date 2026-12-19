@@ -158,6 +158,57 @@
             background: #f7f7f7;
             display: block;
         }
+        .ocr-candidates {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .ocr-candidate {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            border: 2px solid #ddd;
+            background: #fafafa;
+            cursor: pointer;
+        }
+        .ocr-candidate.selected {
+            border-color: #e30613;
+            background: #fff5f5;
+        }
+        .ocr-candidate-rank {
+            font-size: 16px;
+            font-weight: 900;
+            color: #e30613;
+            min-width: 24px;
+        }
+        .ocr-candidate-thumb {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+            background: #fff;
+            border: 1px solid #ccc;
+            flex-shrink: 0;
+        }
+        .ocr-candidate-info { flex: 1; min-width: 0; }
+        .ocr-candidate-title {
+            font-size: 14px;
+            font-weight: 900;
+            color: #111;
+            line-height: 1.2;
+        }
+        .ocr-candidate-cat {
+            font-size: 10px;
+            font-weight: 800;
+            color: #555;
+            text-transform: uppercase;
+            margin: 2px 0;
+        }
+        .ocr-candidate-score {
+            font-size: 12px;
+            font-weight: 800;
+            color: #e30613;
+        }
         .ocr-match-card {
             border: 2px solid #e30613;
             padding: 12px;
@@ -178,6 +229,11 @@
             color: #555;
             text-transform: uppercase;
         }
+        .ocr-match-reason {
+            font-size: 11px;
+            color: #777;
+            font-style: italic;
+        }
         .ocr-match-short {
             font-size: 13px;
             color: #333;
@@ -192,11 +248,6 @@
             overflow-y: auto;
             border-top: 1px solid #eee;
             padding-top: 8px;
-        }
-        .ocr-match-reason {
-            font-size: 11px;
-            color: #777;
-            font-style: italic;
         }
         .ocr-actions {
             display: flex;
@@ -439,19 +490,21 @@
     <div id="view-tech" class="section-view hidden">
         <div class="tech-search-wrap">
             <input type="text" id="tech-search" placeholder="Поиск технологии..." oninput="filterTech()">
-            <button class="ocr-trigger-btn" onclick="startOcrFlow()">📷 Найти технологию по фото бирки</button>
+            <button class="ocr-trigger-btn" onclick="startOcrFlow()">📷 Найти технологию по логотипу</button>
             <input type="file" id="ocr-file-input" accept="image/*" capture="environment" style="display:none" onchange="handleOcrFile(event)">
         </div>
 
         <div id="ocr-panel" class="ocr-panel hidden">
             <div class="ocr-panel-header">
-                <strong>Поиск технологии по бирке</strong>
+                <strong>Поиск по логотипу (топ-3)</strong>
                 <button class="ocr-close-btn" onclick="closeOcrPanel()">✕</button>
             </div>
-            <div id="ocr-status" class="ocr-status">Ожидание фото...</div>
+            <div id="ocr-status" class="ocr-status">Сфотографируйте логотип технологии крупно в центре кадра...</div>
             <div class="ocr-preview-wrap hidden" id="ocr-preview-wrap">
                 <img id="ocr-preview-img" alt="Превью бирки">
             </div>
+
+            <div id="ocr-candidates" class="ocr-candidates hidden"></div>
 
             <div id="ocr-match-block" class="ocr-match-card hidden">
                 <div class="ocr-match-cat" id="ocr-match-cat"></div>
@@ -779,8 +832,25 @@
         }
     }
 
-    /* ===== ПОИСК ПО ФОТО БИРКИ ===== */
-    var ocrWorker = null;
+    /* ===== ПОИСК ПО ЛОГОТИПУ (ШАБЛОННОЕ СРАВНЕНИЕ) ===== */
+    var MATCH_SIZE = 48;
+    var MATCH_LEN = MATCH_SIZE * MATCH_SIZE;
+    var matchCanvas = null;
+    var matchCtx = null;
+    var techFeaturesCache = {};
+    var techFeatureList = [];
+    var featuresReady = false;
+    var featuresLoadingPromise = null;
+
+    function getMatchCanvas() {
+        if (!matchCanvas) {
+            matchCanvas = document.createElement('canvas');
+            matchCanvas.width = MATCH_SIZE;
+            matchCanvas.height = MATCH_SIZE;
+            matchCtx = matchCanvas.getContext('2d', { willReadFrequently: true });
+        }
+        return matchCanvas;
+    }
 
     function setOcrStatus(text) {
         var el = document.getElementById('ocr-status');
@@ -806,101 +876,105 @@
         }
     }
 
-    function loadScriptOnce(src) {
-        return new Promise(function(resolve, reject) {
-            var existing = document.querySelector('script[data-ocr-src="' + src + '"]');
-            if (existing && window.Tesseract) { resolve(window.Tesseract); return; }
-            var s = document.createElement('script');
-            s.src = src;
-            s.async = true;
-            s.setAttribute('data-ocr-src', src);
-            s.onload = function() {
-                if (window.Tesseract) resolve(window.Tesseract);
-                else reject(new Error('Tesseract не загрузился'));
-            };
-            s.onerror = function() { reject(new Error('Ошибка загрузки Tesseract')); };
-            document.head.appendChild(s);
-        });
-    }
+    // Извлечение нормализованного вектора краёв (Sobel) из участка изображения
+    function computeEdgeFeature(img, sx, sy, sw, sh, rotationDeg, bgColor) {
+        if (sw <= 0 || sh <= 0) return null;
+        var canvas = getMatchCanvas();
+        var ctx = matchCtx;
+        ctx.save();
+        ctx.fillStyle = bgColor || '#000000';
+        ctx.fillRect(0, 0, MATCH_SIZE, MATCH_SIZE);
+        ctx.translate(MATCH_SIZE / 2, MATCH_SIZE / 2);
+        if (rotationDeg) ctx.rotate(rotationDeg * Math.PI / 180);
+        ctx.translate(-MATCH_SIZE / 2, -MATCH_SIZE / 2);
+        try {
+            ctx.drawImage(img, sx, sy, sw, sh, 0, 0, MATCH_SIZE, MATCH_SIZE);
+        } catch (e) {
+            ctx.restore();
+            return null;
+        }
+        ctx.restore();
 
-    function loadTesseract() {
-        if (window.Tesseract) return Promise.resolve(window.Tesseract);
-        var urls = [
-            'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',
-            'https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js'
-        ];
-        return loadScriptOnce(urls[0]).catch(function() {
-            return loadScriptOnce(urls[1]);
-        });
-    }
+        var imgData;
+        try {
+            imgData = ctx.getImageData(0, 0, MATCH_SIZE, MATCH_SIZE);
+        } catch (e) {
+            return null;
+        }
+        var data = imgData.data;
+        var gray = new Float32Array(MATCH_LEN);
+        for (var i = 0, p = 0; i < data.length; i += 4, p++) {
+            gray[p] = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+        }
 
-    // Готовит три зоны: верхняя крупная надпись, нижняя крупная надпись, весь кадр (резерв)
-    function preprocessZones(file) {
-        return new Promise(function(resolve, reject) {
-            var img = new Image();
-            var url = URL.createObjectURL(file);
-            img.onload = function() {
-                URL.revokeObjectURL(url);
+        var edge = new Float32Array(MATCH_LEN);
+        for (var y = 1; y < MATCH_SIZE - 1; y++) {
+            for (var x = 1; x < MATCH_SIZE - 1; x++) {
+                var idx = y * MATCH_SIZE + x;
+                var gx = -gray[idx - MATCH_SIZE - 1] - 2 * gray[idx - 1] - gray[idx + MATCH_SIZE - 1]
+                       + gray[idx - MATCH_SIZE + 1] + 2 * gray[idx + 1] + gray[idx + MATCH_SIZE + 1];
+                var gy = -gray[idx - MATCH_SIZE - 1] - 2 * gray[idx - MATCH_SIZE] - gray[idx - MATCH_SIZE + 1]
+                       + gray[idx + MATCH_SIZE - 1] + 2 * gray[idx + MATCH_SIZE] + gray[idx + MATCH_SIZE + 1];
+                edge[idx] = Math.sqrt(gx * gx + gy * gy);
+            }
+        }
 
-                var zones = [];
-
-                function makeCanvas(sx, sy, sw, sh, scale) {
-                    var cw = Math.round(sw * scale);
-                    var ch = Math.round(sh * scale);
-                    var canvas = document.createElement('canvas');
-                    canvas.width = cw;
-                    canvas.height = ch;
-                    var ctx = canvas.getContext('2d');
-                    ctx.imageSmoothingEnabled = true;
-                    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
-
-                    try {
-                        var imgData = ctx.getImageData(0, 0, cw, ch);
-                        var d = imgData.data;
-                        var sum = 0;
-                        for (var i = 0; i < d.length; i += 4) {
-                            var gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-                            sum += gray;
-                        }
-                        var avg = sum / (d.length / 4);
-                        var invert = avg < 120;
-                        var contrast = 1.8;
-
-                        for (var j = 0; j < d.length; j += 4) {
-                            var g = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2];
-                            if (invert) g = 255 - g;
-                            g = (g - 128) * contrast + 128;
-                            if (g < 0) g = 0;
-                            if (g > 255) g = 255;
-                            d[j] = g;
-                            d[j + 1] = g;
-                            d[j + 2] = g;
-                        }
-                        ctx.putImageData(imgData, 0, 0);
-                    } catch (e) {}
-
-                    return canvas;
+        // Лёгкое размытие 3x3 для устойчивости к сдвигам
+        var blur = new Float32Array(MATCH_LEN);
+        for (var y2 = 1; y2 < MATCH_SIZE - 1; y2++) {
+            for (var x2 = 1; x2 < MATCH_SIZE - 1; x2++) {
+                var sum = 0;
+                for (var dy = -1; dy <= 1; dy++) {
+                    for (var dx = -1; dx <= 1; dx++) {
+                        sum += edge[(y2 + dy) * MATCH_SIZE + (x2 + dx)];
+                    }
                 }
+                blur[y2 * MATCH_SIZE + x2] = sum / 9;
+            }
+        }
 
-                // 1) Верхняя полоса (30% сверху, центральные 80% ширины)
-                var topH = Math.round(img.height * 0.30);
-                var topX = Math.round(img.width * 0.10);
-                var topW = Math.round(img.width * 0.80);
-                zones.push({ name: 'upper', canvas: makeCanvas(topX, 0, topW, topH, 2.5) });
+        // Нормализация: zero-mean, unit-norm
+        var mean = 0;
+        for (var k = 0; k < MATCH_LEN; k++) mean += blur[k];
+        mean /= MATCH_LEN;
 
-                // 2) Нижняя полоса (30% снизу)
-                var botH = Math.round(img.height * 0.30);
-                var botY = img.height - botH;
-                zones.push({ name: 'lower', canvas: makeCanvas(topX, botY, topW, botH, 2.5) });
+        var variance = 0;
+        for (var k2 = 0; k2 < MATCH_LEN; k2++) {
+            var v = blur[k2] - mean;
+            variance += v * v;
+        }
+        var norm = Math.sqrt(variance);
+        if (norm < 1e-4) return null;
 
-                // 3) Вся центральная часть (резерв)
-                var centerX = Math.round(img.width * 0.10);
-                var centerY = Math.round(img.height * 0.10);
-                var centerW = Math.round(img.width * 0.80);
-                var centerH = Math.round(img.height * 0.80);
-                zones.push({ name: 'full', canvas: makeCanvas(centerX, centerY, centerW, centerH, 1.5) });
+        var feature = new Float32Array(MATCH_LEN);
+        for (var k3 = 0; k3 < MATCH_LEN; k3++) {
+            feature[k3] = (blur[k3] - mean) / norm;
+        }
+        return feature;
+    }
 
-                resolve(zones);
+    function buildTechFeatures(img) {
+        var feats = [];
+        var crops = [
+            { sx: 0, sy: 0, sw: img.width, sh: img.height },
+            { sx: 0, sy: 0, sw: img.width, sh: Math.max(1, Math.floor(img.height * 0.7)) }
+        ];
+        var bgs = ['#ffffff', '#000000'];
+        for (var c = 0; c < crops.length; c++) {
+            for (var b = 0; b < bgs.length; b++) {
+                var f = computeEdgeFeature(img, crops[c].sx, crops[c].sy, crops[c].sw, crops[c].sh, 0, bgs[b]);
+                if (f) feats.push(f);
+            }
+        }
+        return feats;
+    }
+
+    function loadImageFromFile(file) {
+        return new Promise(function(resolve, reject) {
+            var url = URL.createObjectURL(file);
+            var img = new Image();
+            img.onload = function() {
+                resolve({ img: img, url: url });
             };
             img.onerror = function() {
                 URL.revokeObjectURL(url);
@@ -910,136 +984,182 @@
         });
     }
 
-    function normalizeForMatch(s) {
-        return (s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    }
-
-    function levenshtein(a, b) {
-        if (a.length < b.length) { var tmp = a; a = b; b = tmp; }
-        if (!b.length) return a.length;
-        var prev = [];
-        for (var i = 0; i <= b.length; i++) prev[i] = i;
-        for (var x = 1; x <= a.length; x++) {
-            var cur = [x];
-            for (var y = 1; y <= b.length; y++) {
-                var cost = a[x - 1] === b[y - 1] ? 0 : 1;
-                cur[y] = Math.min(cur[y - 1] + 1, prev[y] + 1, prev[y - 1] + cost);
-            }
-            prev = cur;
-        }
-        return prev[b.length];
-    }
-
-    // Ищем технологию по распознанному тексту (только латиница)
-    function findTechnologyByText(rawText) {
-        if (!window.TECHNOLOGIES || !rawText) return -1;
-
-        var normalizedText = normalizeForMatch(rawText);
-        var words = rawText.toUpperCase().split(/[^A-Z0-9]+/).filter(function(w) { return w.length >= 4; });
-
-        var bestIdx = -1;
-        var bestScore = 0;
-        var bestMatchedName = '';
-
-        for (var i = 0; i < window.TECHNOLOGIES.length; i++) {
-            var t = window.TECHNOLOGIES[i];
-            var names = [t.title || ''];
-            if (t.aliases && t.aliases.length) {
-                for (var k = 0; k < t.aliases.length; k++) names.push(t.aliases[k]);
-            }
-
-            for (var n = 0; n < names.length; n++) {
-                var candidate = normalizeForMatch(names[n]);
-                if (!candidate || candidate.length < 3) continue;
-
-                // Короткие названия (<=4) — только точное полное вхождение
-                if (candidate.length <= 4) {
-                    if (normalizedText === candidate || words.indexOf(candidate) !== -1) {
-                        return i;
-                    }
-                    continue;
-                }
-
-                // Прямое вхождение длинного названия
-                if (normalizedText.indexOf(candidate) !== -1) {
-                    return i;
-                }
-
-                // Нечёткое сравнение для длинных названий
-                var L = candidate.length;
-                var maxDist = Math.max(1, Math.floor(L * 0.2));
-                var localBest = 0;
-
-                for (var w = 0; w < words.length; w++) {
-                    var word = words[w];
-                    if (Math.abs(word.length - L) > Math.floor(L * 0.4)) continue;
-                    var distW = levenshtein(word, candidate);
-                    if (distW <= maxDist) {
-                        var scoreW = L - distW;
-                        if (scoreW > localBest) localBest = scoreW;
-                    }
-                }
-
-                for (var start = 0; start + L <= normalizedText.length; start++) {
-                    var sub = normalizedText.substr(start, L);
-                    var dist = levenshtein(sub, candidate);
-                    if (dist <= maxDist) {
-                        var score = L - dist;
-                        if (score > localBest) localBest = score;
-                    }
-                }
-
-                if (localBest > bestScore) {
-                    bestScore = localBest;
-                    bestIdx = i;
-                    bestMatchedName = names[n];
-                }
+    function buildPhotoRoiFeatures(img) {
+        var w = img.width;
+        var h = img.height;
+        var rois = [
+            { x: 0.10, y: 0.06, w: 0.80, h: 0.45 }, // верхняя часть (логотип под отверстием)
+            { x: 0.15, y: 0.18, w: 0.70, h: 0.50 }, // центр
+            { x: 0.10, y: 0.45, w: 0.80, h: 0.45 }, // нижняя часть
+            { x: 0.18, y: 0.18, w: 0.64, h: 0.64 }, // центральный квадрат
+            { x: 0.08, y: 0.08, w: 0.84, h: 0.84 }  // почти вся бирка
+        ];
+        var rotations = [-10, 0, 10];
+        var feats = [];
+        for (var r = 0; r < rois.length; r++) {
+            var roi = rois[r];
+            var sx = Math.round(roi.x * w);
+            var sy = Math.round(roi.y * h);
+            var sw = Math.round(roi.w * w);
+            var sh = Math.round(roi.h * h);
+            for (var rotIdx = 0; rotIdx < rotations.length; rotIdx++) {
+                var f = computeEdgeFeature(img, sx, sy, sw, sh, rotations[rotIdx], '#000000');
+                if (f) feats.push(f);
             }
         }
-
-        if (bestIdx >= 0) {
-            var tBest = window.TECHNOLOGIES[bestIdx];
-            var bestNameNorm = normalizeForMatch(tBest.title || '');
-            var ratio = bestNameNorm.length ? bestScore / bestNameNorm.length : 0;
-            if (ratio < 0.65) return -1;
-        }
-
-        return bestIdx;
+        return feats;
     }
 
-    function recognizeWithLanguage(Tesseract, canvas, lang, statusPrefix) {
-        return new Promise(function(resolve, reject) {
-            Tesseract.createWorker(lang, 1, {
-                logger: function(m) {
-                    if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
-                        setOcrStatus(statusPrefix + ' ' + Math.round(m.progress * 100) + '%');
-                    }
+    function dotProduct(a, b) {
+        var s = 0;
+        for (var i = 0; i < MATCH_LEN; i++) s += a[i] * b[i];
+        return s;
+    }
+
+    function ensureTechFeatures(onProgress) {
+        if (featuresReady) return Promise.resolve();
+        if (featuresLoadingPromise) return featuresLoadingPromise;
+        var list = window.TECHNOLOGIES || [];
+        if (!list.length) {
+            featuresReady = true;
+            return Promise.resolve();
+        }
+        techFeatureList = [];
+        var nextIdx = 0;
+        var done = 0;
+        var pending = 0;
+        var concurrency = 4;
+        var resolved = false;
+
+        featuresLoadingPromise = new Promise(function(resolve, reject) {
+            function finish() {
+                if (resolved) return;
+                resolved = true;
+                featuresReady = true;
+                resolve();
+            }
+            function loadNext() {
+                if (nextIdx >= list.length && pending === 0) {
+                    finish();
+                    return;
                 }
-            }).then(function(worker) {
-                ocrWorker = worker;
-                return worker.recognize(canvas).then(function(res) {
-                    var text = (res && res.data && res.data.text) ? res.data.text : '';
-                    return worker.terminate().then(function() {
-                        ocrWorker = null;
-                        resolve(text);
-                    });
-                }).catch(function(err) {
-                    return worker.terminate().then(function() {
-                        ocrWorker = null;
-                        reject(err);
-                    });
-                });
-            }).catch(reject);
+                while (pending < concurrency && nextIdx < list.length) {
+                    (function(idx) {
+                        pending++;
+                        var t = list[idx];
+                        var img = new Image();
+                        img.onload = function() {
+                            try {
+                                var feats = techFeaturesCache[t.id];
+                                if (!feats) {
+                                    feats = buildTechFeatures(img);
+                                    techFeaturesCache[t.id] = feats;
+                                }
+                                techFeatureList[idx] = feats;
+                            } catch (e) {
+                                techFeatureList[idx] = [];
+                            }
+                            img.onload = img.onerror = null;
+                            try { img.src = ''; } catch (e) {}
+                            pending--;
+                            done++;
+                            if (onProgress) onProgress(done, list.length);
+                            loadNext();
+                        };
+                        img.onerror = function() {
+                            techFeatureList[idx] = [];
+                            img.onload = img.onerror = null;
+                            pending--;
+                            done++;
+                            if (onProgress) onProgress(done, list.length);
+                            loadNext();
+                        };
+                        img.src = t.image;
+                    })(nextIdx++);
+                }
+            }
+            loadNext();
         });
+
+        return featuresLoadingPromise;
     }
 
-    function showMatchedTechnology(idx, matchedText) {
+    function doMatch(photoImg) {
+        var photoFeats = buildPhotoRoiFeatures(photoImg);
+        var results = [];
+        var list = window.TECHNOLOGIES || [];
+        for (var i = 0; i < list.length; i++) {
+            var tf = techFeatureList[i];
+            if (!tf || !tf.length) continue;
+            var best = 0;
+            for (var a = 0; a < tf.length; a++) {
+                var A = tf[a];
+                for (var b = 0; b < photoFeats.length; b++) {
+                    var d = dotProduct(A, photoFeats[b]);
+                    if (d > best) best = d;
+                }
+            }
+            results.push({ index: i, score: best });
+        }
+        results.sort(function(x, y) { return y.score - x.score; });
+        return results.slice(0, 3);
+    }
+
+    function renderTop3(results) {
+        var container = document.getElementById('ocr-candidates');
+        var matchBlock = document.getElementById('ocr-match-block');
+        var actionsBlock = document.getElementById('ocr-actions');
+        container.innerHTML = '';
+        matchBlock.classList.add('hidden');
+        matchedTechIndex = -1;
+
+        if (!results || !results.length) {
+            setOcrStatus('Не удалось сравнить логотип. Попробуйте сфотографировать иконку крупнее и ровнее.');
+            actionsBlock.classList.remove('hidden');
+            return;
+        }
+
+        container.classList.remove('hidden');
+        for (var i = 0; i < results.length; i++) {
+            (function(res, rank) {
+                var t = window.TECHNOLOGIES[res.index];
+                var pct = Math.round(Math.max(0, Math.min(1, res.score)) * 100);
+                var div = document.createElement('div');
+                div.className = 'ocr-candidate';
+                div.innerHTML =
+                    '<div class="ocr-candidate-rank">#' + (rank + 1) + '</div>' +
+                    '<img class="ocr-candidate-thumb" src="' + encodeURI(t.image) + '" alt="" onerror="this.style.visibility=\'hidden\'">' +
+                    '<div class="ocr-candidate-info">' +
+                        '<div class="ocr-candidate-title">' + (t.title || '') + '</div>' +
+                        '<div class="ocr-candidate-cat">' + (t.category || '') + '</div>' +
+                        '<div class="ocr-candidate-score">Совпадение: ' + pct + '%</div>' +
+                    '</div>';
+                div.onclick = function() {
+                    var cands = container.querySelectorAll('.ocr-candidate');
+                    for (var c = 0; c < cands.length; c++) cands[c].classList.remove('selected');
+                    div.classList.add('selected');
+                    showMatchedTechnology(res.index, 'логотип (совпадение ' + pct + '%)');
+                };
+                container.appendChild(div);
+            })(results[i], i);
+        }
+
+        var topPct = Math.round(Math.max(0, Math.min(1, results[0].score)) * 100);
+        if (results[0].score < 0.28) {
+            setOcrStatus('Совпадение слабое (' + topPct + '%). Попробуйте сфотографировать логотип крупнее, ровнее и без блика.');
+        } else {
+            setOcrStatus('Выберите подходящий вариант из топ-3:');
+        }
+        actionsBlock.classList.remove('hidden');
+    }
+
+    function showMatchedTechnology(idx, reasonText) {
         matchedTechIndex = idx;
         var t = window.TECHNOLOGIES[idx];
         var block = document.getElementById('ocr-match-block');
         document.getElementById('ocr-match-cat').textContent = t.category || '';
         document.getElementById('ocr-match-title').textContent = t.title || '';
-        document.getElementById('ocr-match-reason').textContent = matchedText ? ('Найдено по надписи: ' + matchedText) : '';
+        document.getElementById('ocr-match-reason').textContent = reasonText ? ('Основание: ' + reasonText) : '';
         document.getElementById('ocr-match-short').textContent = t.short || '';
         document.getElementById('ocr-match-full').textContent = t.full || '';
         block.classList.remove('hidden');
@@ -1075,9 +1195,12 @@
 
         var previewWrap = document.getElementById('ocr-preview-wrap');
         var previewImg = document.getElementById('ocr-preview-img');
+        var candidatesEl = document.getElementById('ocr-candidates');
         var matchBlock = document.getElementById('ocr-match-block');
         var actionsBlock = document.getElementById('ocr-actions');
 
+        candidatesEl.classList.add('hidden');
+        candidatesEl.innerHTML = '';
         matchBlock.classList.add('hidden');
         actionsBlock.classList.add('hidden');
         matchedTechIndex = -1;
@@ -1086,46 +1209,31 @@
         previewImg.src = previewUrl;
         previewWrap.classList.remove('hidden');
 
-        preprocessZones(file).then(function(zones) {
-            setOcrStatus('Загружаем модуль распознавания (первый раз 10–20 сек)...');
-            return loadTesseract().then(function(Tesseract) {
-                // Последовательно распознаём зоны: upper, lower, full
-                var idx = 0;
-
-                function nextZone() {
-                    if (idx >= zones.length) return Promise.resolve({ text: '', found: -1, matchedName: '' });
-
-                    var zone = zones[idx++];
-                    setOcrStatus('Распознаём ' + (zone.name === 'upper' ? 'верхнюю надпись' : zone.name === 'lower' ? 'нижнюю надпись' : 'центральную область') + '...');
-
-                    return recognizeWithLanguage(Tesseract, zone.canvas, 'eng', 'OCR...').then(function(text) {
-                        var cleaned = text ? text.replace(/[^A-Za-z0-9\s\+\-\.]/g, ' ').replace(/\s+/g, ' ').trim() : '';
-                        var found = cleaned ? findTechnologyByText(cleaned) : -1;
-                        if (found >= 0) {
-                            return { text: cleaned, found: found, matchedName: window.TECHNOLOGIES[found].title };
-                        }
-                        return nextZone();
-                    });
-                }
-
-                return nextZone();
+        // Сначала подгружаем и готовим отпечатки иконок (один раз, потом из кэша)
+        ensureTechFeatures(function(done, total) {
+            setOcrStatus('Готовим иконки технологий: ' + done + ' / ' + total + '...');
+        }).then(function() {
+            setOcrStatus('Читаем фото...');
+            return loadImageFromFile(file);
+        }).then(function(res) {
+            setOcrStatus('Сравниваем логотип с базой...');
+            return new Promise(function(resolve) {
+                setTimeout(function() {
+                    try {
+                        var results = doMatch(res.img);
+                        resolve(results);
+                    } catch (e) {
+                        console.error(e);
+                        resolve([]);
+                    }
+                }, 30);
             });
-        }).then(function(result) {
-            if (result.found >= 0) {
-                showMatchedTechnology(result.found, result.matchedName);
-                setOcrStatus('Технология найдена: ' + window.TECHNOLOGIES[result.found].title);
-                actionsBlock.classList.remove('hidden');
-            } else {
-                setOcrStatus('Технология не найдена. Сфотографируйте крупную латинскую надпись на бирке ближе и ровнее.');
-                actionsBlock.classList.remove('hidden');
-            }
+        }).then(function(results) {
+            renderTop3(results);
         }).catch(function(err) {
-            console.error('OCR error:', err);
-            setOcrStatus('Ошибка распознавания: ' + (err && err.message ? err.message : 'неизвестно'));
-            if (ocrWorker) {
-                try { ocrWorker.terminate(); } catch (e) {}
-                ocrWorker = null;
-            }
+            console.error(err);
+            setOcrStatus('Ошибка: ' + (err && err.message ? err.message : 'неизвестно'));
+            actionsBlock.classList.remove('hidden');
         });
     }
 
