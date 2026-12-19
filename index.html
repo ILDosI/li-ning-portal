@@ -152,7 +152,7 @@
         }
         .ocr-preview-wrap img {
             width: 100%;
-            max-height: 220px;
+            max-height: 200px;
             object-fit: contain;
             border: 1px solid #ddd;
             background: #f7f7f7;
@@ -171,15 +171,17 @@
         }
         .ocr-textarea {
             width: 100%;
-            min-height: 64px;
-            padding: 10px;
+            max-height: 170px;
+            overflow-y: auto;
+            padding: 8px 10px;
             border: 1px solid #ccc;
             background: #f9f9f9;
             color: #111;
-            font-size: 14px;
-            line-height: 1.45;
+            font-size: 13px;
+            line-height: 1.4;
             white-space: pre-wrap;
             word-break: break-word;
+            -webkit-overflow-scrolling: touch;
         }
         .ocr-actions {
             display: flex;
@@ -760,7 +762,7 @@
         }
     }
 
-    /* ===== ПЕРЕВОД БИРКИ (OCR + ПЕРЕВОД) ===== */
+    /* ===== ПЕРЕВОД БИРКИ ===== */
     var ocrWorker = null;
 
     function setOcrStatus(text) {
@@ -821,26 +823,31 @@
             var url = URL.createObjectURL(file);
             img.onload = function() {
                 URL.revokeObjectURL(url);
-                var maxSide = 1600;
-                var w = img.width;
-                var h = img.height;
+
+                // 1. Обрезаем центр кадра (оставляем 78% по ширине и 78% по высоте)
+                var cropW = Math.round(img.width * 0.78);
+                var cropH = Math.round(img.height * 0.78);
+                var cropX = Math.round((img.width - cropW) / 2);
+                var cropY = Math.round((img.height - cropH) / 2);
+
+                // 2. Масштабируем: максимум 1400px, минимум 900px
+                var maxSide = 1400;
+                var minSide = 900;
+                var baseMax = Math.max(cropW, cropH);
                 var scale = 1;
+                if (baseMax > maxSide) scale = maxSide / baseMax;
+                else if (baseMax < minSide) scale = minSide / baseMax;
 
-                if (Math.max(w, h) > maxSide) {
-                    scale = maxSide / Math.max(w, h);
-                } else if (Math.max(w, h) < 900) {
-                    scale = 900 / Math.max(w, h);
-                }
-
-                var cw = Math.round(w * scale);
-                var ch = Math.round(h * scale);
+                var cw = Math.round(cropW * scale);
+                var ch = Math.round(cropH * scale);
 
                 var canvas = document.createElement('canvas');
                 canvas.width = cw;
                 canvas.height = ch;
                 var ctx = canvas.getContext('2d');
-                ctx.drawImage(img, 0, 0, cw, ch);
+                ctx.drawImage(img, cropX, cropY, cropW, cropH, 0, 0, cw, ch);
 
+                // 3. Grayscale + автоинверсия + контраст
                 try {
                     var imgData = ctx.getImageData(0, 0, cw, ch);
                     var d = imgData.data;
@@ -852,9 +859,14 @@
                     var avg = sum / (d.length / 4);
                     var invert = avg < 120;
 
+                    // Контраст: растягиваем диапазон вокруг среднего
+                    var contrast = 1.4;
                     for (var j = 0; j < d.length; j += 4) {
                         var g = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2];
                         if (invert) g = 255 - g;
+                        g = (g - 128) * contrast + 128;
+                        if (g < 0) g = 0;
+                        if (g > 255) g = 255;
                         d[j] = g;
                         d[j + 1] = g;
                         d[j + 2] = g;
@@ -870,6 +882,48 @@
             };
             img.src = url;
         });
+    }
+
+    // Очистка и фильтрация распознанного текста
+    function cleanOcrText(raw) {
+        if (!raw) return '';
+        var lines = raw.split(/\r?\n/);
+        var good = [];
+        var latinCount = 0;
+        var cjkCount = 0;
+
+        for (var i = 0; i < lines.length; i++) {
+            var line = lines[i].trim();
+            if (!line) continue;
+
+            // Убираем строки с преобладанием мусорных символов
+            var useful = line.match(/[A-Za-z0-9\u4e00-\u9fff]/g);
+            var usefulCount = useful ? useful.length : 0;
+
+            if (usefulCount < 3) continue;
+
+            // Доля осмысленных символов должна быть не меньше 60%
+            var totalNoSpace = line.replace(/\s+/g, '');
+            if (totalNoSpace.length === 0) continue;
+            if (usefulCount / totalNoSpace.length < 0.6) continue;
+
+            // Убираем повторяющиеся одинарные буквы/символы вроде "ee ee"
+            if (/^([a-zA-Zа-яА-Я])(\s*\1){3,}$/.test(line.replace(/\s+/g, ''))) continue;
+
+            // Считаем латиницу и китайские иероглифы
+            var latin = line.match(/[A-Za-z]/g);
+            var cjk = line.match(/[\u4e00-\u9fff]/g);
+            if (latin) latinCount += latin.length;
+            if (cjk) cjkCount += cjk.length;
+
+            good.push(line);
+        }
+
+        return {
+            text: good.join('\n'),
+            latinCount: latinCount,
+            cjkCount: cjkCount
+        };
     }
 
     function translateText(text) {
@@ -922,6 +976,32 @@
         });
     }
 
+    function recognizeWithLanguage(Tesseract, canvas, lang, statusPrefix) {
+        return new Promise(function(resolve, reject) {
+            Tesseract.createWorker(lang, 1, {
+                logger: function(m) {
+                    if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
+                        setOcrStatus(statusPrefix + ' ' + Math.round(m.progress * 100) + '%');
+                    }
+                }
+            }).then(function(worker) {
+                ocrWorker = worker;
+                return worker.recognize(canvas).then(function(res) {
+                    var text = (res && res.data && res.data.text) ? res.data.text : '';
+                    return worker.terminate().then(function() {
+                        ocrWorker = null;
+                        resolve(text);
+                    });
+                }).catch(function(err) {
+                    return worker.terminate().then(function() {
+                        ocrWorker = null;
+                        reject(err);
+                    });
+                });
+            }).catch(reject);
+        });
+    }
+
     function handleOcrFile(event) {
         var file = event.target.files && event.target.files[0];
         if (!file) return;
@@ -951,35 +1031,33 @@
         preprocessImage(file).then(function(canvas) {
             setOcrStatus('Загружаем модуль распознавания (первый раз может занять 10–20 сек)...');
             return loadTesseract().then(function(Tesseract) {
-                setOcrStatus('Распознаём текст (中文 / ENG)...');
-                return Tesseract.createWorker('chi_sim+eng', 1, {
-                    logger: function(m) {
-                        if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
-                            setOcrStatus('Распознаём текст... ' + Math.round(m.progress * 100) + '%');
-                        }
+                // Первый проход — только латиница (на бирках Li-Ning названия технологий латиницей)
+                setOcrStatus('Распознаём текст (ENG)...');
+                return recognizeWithLanguage(Tesseract, canvas, 'eng', 'Распознаём ENG...').then(function(text) {
+                    var cleaned = cleanOcrText(text);
+
+                    // Если латиницы нашлось мало — второй проход с китайским
+                    if (cleaned.latinCount < 6) {
+                        setOcrStatus('Пробуем распознать китайский текст...');
+                        return recognizeWithLanguage(Tesseract, canvas, 'chi_sim+eng', 'Распознаём 中文...').then(function(text2) {
+                            var cleaned2 = cleanOcrText(text2);
+                            return cleaned2.text.length > cleaned.text.length ? cleaned2 : cleaned;
+                        });
                     }
-                });
-            }).then(function(worker) {
-                ocrWorker = worker;
-                return worker.recognize(canvas).then(function(res) {
-                    var text = (res && res.data && res.data.text) ? res.data.text : '';
-                    return worker.terminate().then(function() {
-                        ocrWorker = null;
-                        return text;
-                    });
+                    return cleaned;
                 });
             });
-        }).then(function(recognizedText) {
-            var cleaned = (recognizedText || '').replace(/[ \t]+\n/g, '\n').trim();
-            if (!cleaned) {
+        }).then(function(cleaned) {
+            if (!cleaned || !cleaned.text) {
                 setOcrStatus('Текст не распознан. Попробуйте сфотографировать бирку ближе, ровнее и без бликов.');
                 return;
             }
+
             sourceBlock.classList.remove('hidden');
-            sourceTextEl.textContent = cleaned;
+            sourceTextEl.textContent = cleaned.text;
 
             setOcrStatus('Переводим на русский...');
-            return translateText(cleaned).then(function(translated) {
+            return translateText(cleaned.text).then(function(translated) {
                 resultBlock.classList.remove('hidden');
                 resultTextEl.textContent = translated || 'Перевод не получен';
                 lastOcrTranslation = translated || '';
