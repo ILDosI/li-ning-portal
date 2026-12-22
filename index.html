@@ -545,7 +545,8 @@
     </div>
 
     <div id="view-instructions" class="section-view hidden">
-        <div class="test-box">Тест</div>
+        <h2 class="section-title">Инструкции VM</h2>
+        <div id="vm-list" style="display:flex;flex-direction:column;gap:12px;"></div>
     </div>
 
     <div id="view-history" class="section-view hidden">
@@ -704,12 +705,19 @@
         { title: "26Q3 ТРЕНИНГ ПО ПРОДУКТУ", subtitle: "Outdoor, Running, Basket, BAD5, Fitness", file: "26Q3_training_material_Outdoor,_Running,_Basket,_BAD5,_Fitness.pdf", fallbackFile: "26Q3_training_material.pdf" }
     ];
 
+    var vmInstructions = [
+        { title: "Как сделать фотоотчет", subtitle: "Visual Merchandising · 2024", file: "VM/kak_sdelat_fotootchet.pdf" },
+        { title: "Manual LI-NING (8-е поколение)", subtitle: "Visual Merchandising · Update 2025", file: "VM/Manual_LI-NING_8th_generation_update_2025.pdf" },
+        { title: "Manual LI-NING (9-е поколение)", subtitle: "Visual Merchandising · 2025", file: "VM/Manual_LI-Ning_9th_generation.pdf" },
+        { title: "Retail Standarts", subtitle: "LI-NING · 2023", file: "VM/RETAIL_STANDARTS.pdf" }
+    ];
+
     var historyExtensions = ['jpg', 'jpeg', 'png', 'webp'];
     var pdfState = {
         doc: null, key: null, zoom: 1, baseWidth: 320, token: 0,
         renderTask: null, canvases: [], lib: null, loadingLib: false
     };
-    var currentPresentationIndex = 0;
+    var currentPdfItem = presentations[0];
     var viewStack = ['menu'];
     var activeTechCategory = 'Все';
     var techSearchQuery = '';
@@ -766,12 +774,33 @@
             div.setAttribute('data-index', i);
             div.onclick = (function(idx) {
                 return function() {
-                    currentPresentationIndex = idx;
+                    currentPdfItem = presentations[idx];
                     navigate('presentation-detail');
                 };
             })(i);
             div.innerHTML = '<div class="file-icon">PDF</div>' +
                 '<div class="file-info"><h3>' + pres.title + '</h3><p>' + pres.subtitle + '</p></div>';
+            container.appendChild(div);
+        }
+    }
+
+    function renderVmList() {
+        var container = document.getElementById('vm-list');
+        if (!container) return;
+        container.innerHTML = '';
+        for (var i = 0; i < vmInstructions.length; i++) {
+            var item = vmInstructions[i];
+            var div = document.createElement('div');
+            div.className = 'file-card';
+            div.setAttribute('data-index', i);
+            div.onclick = (function(idx) {
+                return function() {
+                    currentPdfItem = vmInstructions[idx];
+                    navigate('presentation-detail');
+                };
+            })(i);
+            div.innerHTML = '<div class="file-icon">VM</div>' +
+                '<div class="file-info"><h3>' + item.title + '</h3><p>' + item.subtitle + '</p></div>';
             container.appendChild(div);
         }
     }
@@ -1449,9 +1478,9 @@
         }).promise;
     }
 
-    function loadPresentation(index) {
-        var pres = presentations[index];
-        var key = index + '|' + pres.file;
+    function loadPdfDocumentByPres(pres) {
+        if (!pres) return;
+        var key = pres.file;
         var container = document.getElementById('pdf-pages-container');
 
         if (pdfState.key === key && pdfState.doc && container.querySelector('canvas')) {
@@ -1466,7 +1495,7 @@
         pdfState.canvases = [];
         pdfState.zoom = 1;
 
-        container.innerHTML = '<div class="pdf-status">Загружаем презентацию...</div>';
+        container.innerHTML = '<div class="pdf-status">Загружаем документ...</div>';
         var zoomLabel = document.getElementById('pdf-zoom-label');
         if (zoomLabel) zoomLabel.textContent = '100%';
 
@@ -1480,7 +1509,7 @@
             function tryLoad() {
                 if (idx >= candidates.length) {
                     if (token !== pdfState.token) return;
-                    container.innerHTML = '<div class="pdf-status">Файл презентации ещё не загружен на сервер.<br>Ожидается: <b>' + pres.file + '</b></div>';
+                    container.innerHTML = '<div class="pdf-status">Файл ещё не загружен на сервер.<br>Ожидается: <b>' + pres.file + '</b></div>';
                     return;
                 }
                 var candidate = candidates[idx++];
@@ -1591,8 +1620,8 @@
 
         if (view === 'presentation-detail') {
             var titleEl = document.getElementById('presentation-view-title');
-            if (titleEl) titleEl.textContent = presentations[currentPresentationIndex].title;
-            loadPresentation(currentPresentationIndex);
+            if (titleEl && currentPdfItem) titleEl.textContent = currentPdfItem.title || '';
+            loadPdfDocumentByPres(currentPdfItem);
         }
         if (view === 'tech') {
             renderTechList();
@@ -1633,6 +1662,7 @@
 
     initTelegram();
     renderPresentationsList();
+    renderVmList();
     initTechFilters();
     renderTechList();
     initHistoryMedia();
