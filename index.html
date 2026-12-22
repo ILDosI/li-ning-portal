@@ -419,10 +419,16 @@
             min-height: 52vh;
             max-height: 62vh;
         }
-        .pdf-page-canvas {
-            display: block; margin: 0 auto 10px; height: auto;
-            background: #fff;
+        .pdf-page-slot {
+            position: relative; margin: 0 auto 10px; background: #fff; overflow: hidden;
         }
+        .pdf-page-slot:not(.pdf-page-ready)::after {
+            content: "Страница " attr(data-page);
+            position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+            display: flex; align-items: center; justify-content: center;
+            color: #888; font-size: 13px; font-weight: 700;
+        }
+        .pdf-page-canvas { display: block; width: 100%; height: 100%; background: #fff; }
         .pdf-status { color: #eee; font-size: 14px; text-align: center; padding: 20px; line-height: 1.5; }
         .viewer-fallback { width: 100%; height: 60vh; border: 1px solid #444; background: #f8f8f8; display: block; }
         .profile-box, .history-card {
@@ -570,7 +576,7 @@
         </div>
 
         <div class="history-media-slot hidden" id="history-media-3">
-            <img alt="Файл 3" onerror="tryNextExtension(this, 3)">
+            <img alt="Файл 3" loading="lazy" decoding="async" onerror="tryNextExtension(this, 3)">
         </div>
 
         <div class="history-card">
@@ -632,11 +638,11 @@
         </div>
 
         <div class="history-media-slot hidden" id="history-media-1">
-            <img alt="Файл 1" onerror="tryNextExtension(this, 1)">
+            <img alt="Файл 1" loading="lazy" decoding="async" onerror="tryNextExtension(this, 1)">
         </div>
 
         <div class="history-media-slot hidden" id="history-media-2">
-            <img alt="Файл 2" onerror="tryNextExtension(this, 2)">
+            <img alt="Файл 2" loading="lazy" decoding="async" onerror="tryNextExtension(this, 2)">
         </div>
 
         <div class="history-card">
@@ -649,11 +655,11 @@
         </div>
 
         <div class="history-media-slot hidden" id="history-media-4">
-            <img alt="Файл 4" onerror="tryNextExtension(this, 4)">
+            <img alt="Файл 4" loading="lazy" decoding="async" onerror="tryNextExtension(this, 4)">
         </div>
 
         <div class="history-media-slot hidden" id="history-media-5">
-            <img alt="Файл 5" onerror="tryNextExtension(this, 5)">
+            <img alt="Файл 5" loading="lazy" decoding="async" onerror="tryNextExtension(this, 5)">
         </div>
     </div>
 
@@ -712,10 +718,13 @@
         { title: "Retail Standarts", subtitle: "LI-NING · 2023", file: "VM/RETAIL_STANDARTS.pdf" }
     ];
 
-    var historyExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+    var historyExtensions = ['png', 'jpg', 'jpeg', 'webp'];
+    var historyMediaInitialized = false;
     var pdfState = {
         doc: null, key: null, zoom: 1, baseWidth: 320, token: 0,
-        renderTask: null, canvases: [], lib: null, loadingLib: false
+        renderTask: null, canvases: [], lib: null, loadingLib: false,
+        pages: [], pageRatio: 9 / 16, observer: null, queue: [],
+        rendering: false, zoomTimer: null
     };
     var currentPdfItem = presentations[0];
     var viewStack = ['menu'];
@@ -739,6 +748,8 @@
     }
 
     function initHistoryMedia() {
+        if (historyMediaInitialized) return;
+        historyMediaInitialized = true;
         for (var i = 1; i <= 5; i++) {
             var slot = document.getElementById('history-media-' + i);
             if (!slot) continue;
@@ -869,7 +880,7 @@
             card.onclick = function() { this.classList.toggle('expanded'); };
             card.innerHTML =
                 '<div class="tech-card-header">' +
-                    '<img class="tech-card-img" src="' + encodeURI(t.image) + '" alt="" onerror="this.style.visibility=\'hidden\'">' +
+                    '<img class="tech-card-img" src="' + encodeURI(t.image) + '" alt="" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'">' +
                     '<div class="tech-card-info">' +
                         '<div class="tech-card-cat">' + (t.category || '') + '</div>' +
                         '<h3>' + t.title + '</h3>' +
@@ -1381,22 +1392,58 @@
         });
     }
 
+    function preloadPdfJs() {
+        if (window.pdfjsLib || pdfState.lib || pdfState.loadingLib) return;
+        loadPdfJs().catch(function() {});
+    }
+
     function cancelPdfRender() {
         pdfState.token++;
+        if (pdfState.observer) {
+            try { pdfState.observer.disconnect(); } catch (e) {}
+            pdfState.observer = null;
+        }
+        if (pdfState.zoomTimer) { clearTimeout(pdfState.zoomTimer); pdfState.zoomTimer = null; }
+        pdfState.queue = [];
+        for (var i = 0; i < pdfState.pages.length; i++) {
+            pdfState.pages[i].near = false;
+            pdfState.pages[i].queued = false;
+        }
         if (pdfState.renderTask) {
             try { pdfState.renderTask.cancel(); } catch (e) {}
             pdfState.renderTask = null;
         }
+        pdfState.rendering = false;
+    }
+
+    function pdfDesiredWidth() {
+        var dpr = Math.min(window.devicePixelRatio || 1, 3);
+        return Math.min(Math.round(pdfState.baseWidth * pdfState.zoom * dpr * 1.25), 2400);
+    }
+
+    function refreshPdfCanvases() {
+        var container = document.getElementById('pdf-pages-container');
+        if (!container) { pdfState.canvases = []; return; }
+        pdfState.canvases = Array.prototype.slice.call(container.querySelectorAll('.pdf-page-canvas'));
     }
 
     function applyZoomToCanvases() {
-        for (var i = 0; i < pdfState.canvases.length; i++) {
-            var canvas = pdfState.canvases[i];
-            canvas.style.width = (pdfState.baseWidth * pdfState.zoom) + 'px';
-            canvas.style.height = 'auto';
+        var w = pdfState.baseWidth * pdfState.zoom;
+        for (var i = 0; i < pdfState.pages.length; i++) {
+            var slot = pdfState.pages[i].slot;
+            slot.style.width = w + 'px';
+            slot.style.height = Math.round(w * pdfState.pages[i].ratio) + 'px';
         }
         var label = document.getElementById('pdf-zoom-label');
         if (label) label.textContent = Math.round(pdfState.zoom * 100) + '%';
+        if (pdfState.zoomTimer) clearTimeout(pdfState.zoomTimer);
+        pdfState.zoomTimer = setTimeout(function() {
+            pdfState.zoomTimer = null;
+            for (var j = 0; j < pdfState.pages.length; j++) {
+                if (pdfState.pages[j].near) requestPdfPage(pdfState.pages[j]);
+            }
+            processPdfQueue();
+        }, 180);
     }
 
     function setPdfZoom(z) {
@@ -1413,61 +1460,156 @@
         container.innerHTML = '<iframe class="viewer-fallback" src="' + url + '#view=FitH" title="PDF"></iframe>';
     }
 
+    function dropPdfPage(entry) {
+        if (entry.canvas) {
+            var old = entry.canvas;
+            if (old.parentNode) old.parentNode.removeChild(old);
+            try { old.width = 0; old.height = 0; } catch (e) {}
+            entry.canvas = null;
+            entry.renderedWidth = 0;
+            entry.slot.classList.remove('pdf-page-ready');
+            refreshPdfCanvases();
+        }
+    }
+
+    function requestPdfPage(entry) {
+        if (!entry || !entry.near || !pdfState.doc) return;
+        if (entry.canvas && entry.renderedWidth >= pdfDesiredWidth()) return;
+        if (entry.queued) return;
+        entry.queued = true;
+        pdfState.queue.push(entry);
+        processPdfQueue();
+    }
+
+    function processPdfQueue() {
+        if (pdfState.rendering || !pdfState.doc) return;
+        var token = pdfState.token;
+        while (pdfState.queue.length) {
+            var entry = pdfState.queue.shift();
+            entry.queued = false;
+            if (token !== pdfState.token) return;
+            if (!entry.near) continue;
+            var need = pdfDesiredWidth();
+            if (entry.canvas && entry.renderedWidth >= need) continue;
+            pdfState.rendering = true;
+            renderPdfPage(entry, token, need);
+            return;
+        }
+    }
+
+    function renderPdfPage(entry, token, targetWidth) {
+        function finish() {
+            if (token !== pdfState.token) return;
+            pdfState.rendering = false;
+            processPdfQueue();
+        }
+        pdfState.doc.getPage(entry.num).then(function(page) {
+            if (token !== pdfState.token) return;
+            var baseViewport = page.getViewport({ scale: 1 });
+            var ratio = baseViewport.height / baseViewport.width;
+            entry.ratio = ratio;
+            var slotWidth = pdfState.baseWidth * pdfState.zoom;
+            entry.slot.style.width = slotWidth + 'px';
+            entry.slot.style.height = Math.round(slotWidth * ratio) + 'px';
+            if (!entry.near) { finish(); return; }
+            var renderScale = targetWidth / baseViewport.width;
+            var viewport = page.getViewport({ scale: renderScale });
+            var canvas = document.createElement('canvas');
+            canvas.className = 'pdf-page-canvas';
+            canvas.width = Math.floor(viewport.width);
+            canvas.height = Math.floor(viewport.height);
+            var ctx = canvas.getContext('2d');
+            var task = page.render({ canvasContext: ctx, viewport: viewport });
+            pdfState.renderTask = task;
+            task.promise.then(function() {
+                if (pdfState.renderTask === task) pdfState.renderTask = null;
+                if (token !== pdfState.token) return;
+                if (entry.near) {
+                    if (entry.canvas && entry.canvas.parentNode) entry.canvas.parentNode.removeChild(entry.canvas);
+                    if (entry.canvas) { try { entry.canvas.width = 0; entry.canvas.height = 0; } catch (e) {} }
+                    entry.canvas = canvas;
+                    entry.renderedWidth = canvas.width;
+                    entry.slot.appendChild(canvas);
+                    entry.slot.classList.add('pdf-page-ready');
+                    refreshPdfCanvases();
+                }
+                finish();
+            }).catch(function(err) {
+                if (pdfState.renderTask === task) pdfState.renderTask = null;
+                if (token !== pdfState.token) return;
+                if (err && err.name === 'RenderingCancelledException') { finish(); return; }
+                console.warn('Не удалось отрисовать страницу', entry.num, err);
+                finish();
+            });
+        }).catch(function(err) {
+            if (token !== pdfState.token) return;
+            console.warn('Не удалось получить страницу', entry.num, err);
+            finish();
+        });
+    }
+
+    function attachPdfObserver(token) {
+        if (pdfState.observer) {
+            try { pdfState.observer.disconnect(); } catch (e) {}
+            pdfState.observer = null;
+        }
+        if (!('IntersectionObserver' in window)) {
+            for (var e = 0; e < pdfState.pages.length; e++) {
+                pdfState.pages[e].near = true;
+                requestPdfPage(pdfState.pages[e]);
+            }
+            return;
+        }
+        var container = document.getElementById('pdf-pages-container');
+        var observer = new IntersectionObserver(function(entries) {
+            if (token !== pdfState.token) return;
+            for (var i = 0; i < entries.length; i++) {
+                var entry = entries[i].target.__pdfEntry;
+                if (!entry) continue;
+                entry.near = entries[i].isIntersecting;
+                if (entry.near) requestPdfPage(entry);
+                else dropPdfPage(entry);
+            }
+            processPdfQueue();
+        }, { root: container, rootMargin: '120% 0px' });
+        pdfState.observer = observer;
+        for (var j = 0; j < pdfState.pages.length; j++) observer.observe(pdfState.pages[j].slot);
+    }
+
     function renderAllPages(pdfDoc, token) {
         return new Promise(function(resolve, reject) {
             var container = document.getElementById('pdf-pages-container');
             var total = pdfDoc.numPages;
-            container.innerHTML = '';
-            pdfState.canvases = [];
-
-            var screenWidth = Math.min(window.innerWidth - 32, 520);
-            pdfState.baseWidth = Math.max(240, screenWidth);
-
-            var dpr = window.devicePixelRatio || 2;
-            var targetWidth = Math.min(pdfState.baseWidth * 2.6 * dpr, 2400);
-
-            var pageNum = 1;
-
-            function renderNextPage() {
-                if (pageNum > total) { applyZoomToCanvases(); resolve(); return; }
+            pdfDoc.getPage(1).then(function(firstPage) {
                 if (token !== pdfState.token) { resolve(); return; }
-
-                pdfDoc.getPage(pageNum).then(function(page) {
-                    if (token !== pdfState.token) { resolve(); return; }
-
-                    var baseViewport = page.getViewport({ scale: 1 });
-                    var renderScale = targetWidth / baseViewport.width;
-                    var viewport = page.getViewport({ scale: renderScale });
-
-                    var canvas = document.createElement('canvas');
-                    canvas.className = 'pdf-page-canvas';
-                    canvas.width = Math.floor(viewport.width);
-                    canvas.height = Math.floor(viewport.height);
-
-                    var ctx = canvas.getContext('2d');
-                    var task = page.render({ canvasContext: ctx, viewport: viewport });
-                    pdfState.renderTask = task;
-
-                    task.promise.then(function() {
-                        pdfState.renderTask = null;
-                        if (token !== pdfState.token) { resolve(); return; }
-                        canvas.style.width = (pdfState.baseWidth * pdfState.zoom) + 'px';
-                        container.appendChild(canvas);
-                        pdfState.canvases.push(canvas);
-                        pageNum++;
-                        renderNextPage();
-                    }).catch(function(err) {
-                        pdfState.renderTask = null;
-                        if (err && err.name === 'RenderingCancelledException') {
-                            resolve();
-                        } else {
-                            reject(err);
-                        }
-                    });
-                }).catch(reject);
-            }
-
-            renderNextPage();
+                var baseViewport = firstPage.getViewport({ scale: 1 });
+                var ratio = baseViewport.height / baseViewport.width;
+                var availableWidth = container.clientWidth ? (container.clientWidth - 16) : (window.innerWidth - 32);
+                pdfState.baseWidth = Math.max(240, Math.min(availableWidth, 520));
+                pdfState.pageRatio = ratio;
+                pdfState.pages = [];
+                pdfState.queue = [];
+                pdfState.rendering = false;
+                container.innerHTML = '';
+                container.scrollTop = 0;
+                for (var i = 1; i <= total; i++) {
+                    var slot = document.createElement('div');
+                    slot.className = 'pdf-page-slot';
+                    slot.setAttribute('data-page', i);
+                    slot.setAttribute('aria-label', 'Страница ' + i + ' из ' + total);
+                    var entry = { num: i, slot: slot, ratio: ratio, near: false, queued: false, canvas: null, renderedWidth: 0 };
+                    slot.__pdfEntry = entry;
+                    slot.style.width = (pdfState.baseWidth * pdfState.zoom) + 'px';
+                    slot.style.height = Math.round(pdfState.baseWidth * pdfState.zoom * ratio) + 'px';
+                    container.appendChild(slot);
+                    pdfState.pages.push(entry);
+                }
+                refreshPdfCanvases();
+                var label = document.getElementById('pdf-zoom-label');
+                if (label) label.textContent = Math.round(pdfState.zoom * 100) + '%';
+                attachPdfObserver(token);
+                resolve();
+            }).catch(reject);
         });
     }
 
@@ -1483,15 +1625,21 @@
         var key = pres.file;
         var container = document.getElementById('pdf-pages-container');
 
-        if (pdfState.key === key && pdfState.doc && container.querySelector('canvas')) {
+        if (pdfState.key === key && pdfState.doc && pdfState.pages.length) {
+            var resumeToken = ++pdfState.token;
             applyZoomToCanvases();
+            attachPdfObserver(resumeToken);
             return;
         }
 
         cancelPdfRender();
+        if (pdfState.doc) {
+            try { pdfState.doc.destroy(); } catch (e) {}
+        }
         var token = ++pdfState.token;
         pdfState.key = key;
         pdfState.doc = null;
+        pdfState.pages = [];
         pdfState.canvases = [];
         pdfState.zoom = 1;
 
@@ -1530,6 +1678,7 @@
             }
             tryLoad();
         }).catch(function() {
+            if (token !== pdfState.token) return;
             showNativePdfFallback(pres);
         });
     }
@@ -1626,9 +1775,19 @@
         if (view === 'tech') {
             renderTechList();
         }
+        if (view === 'history') {
+            initHistoryMedia();
+        }
+        if (view === 'presentations' || view === 'instructions') {
+            preloadPdfJs();
+        }
     }
 
     function navigate(view) {
+        if (viewStack[viewStack.length - 1] === view) {
+            if (view === 'profile') renderProfile();
+            return;
+        }
         if (view === 'profile') renderProfile();
         viewStack.push(view);
         showView(view);
@@ -1664,8 +1823,6 @@
     renderPresentationsList();
     renderVmList();
     initTechFilters();
-    renderTechList();
-    initHistoryMedia();
     initPinchZoom();
     showView('menu');
 </script>
