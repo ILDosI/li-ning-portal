@@ -210,6 +210,35 @@
             font-size: 10px; font-weight: 800; letter-spacing: 0.18em; color: var(--red); text-transform: uppercase;
         }
         #presentation-view-title { margin-bottom: 2px; }
+        .section-note { margin: -6px 2px 2px; color: var(--muted); font-size: 13px; line-height: 1.45; font-weight: 500; }
+
+        /* ===== Папки инструкций ===== */
+        details.folder-card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
+        details.folder-card[open] { box-shadow: var(--shadow-soft); }
+        summary.folder-head {
+            list-style: none; display: flex; align-items: center; gap: 10px; padding: 14px;
+            cursor: pointer; -webkit-user-select: none; user-select: none;
+        }
+        summary.folder-head::-webkit-details-marker { display: none; }
+        .folder-mark {
+            flex-shrink: 0; width: 44px; height: 44px; border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--ink); color: #fffdf8; font-size: 8.5px; font-weight: 800;
+            letter-spacing: 0.03em; line-height: 1;
+        }
+        .folder-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+        .folder-name { font-size: 16.5px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; line-height: 1.2; }
+        .folder-note { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+        .folder-count { flex-shrink: 0; padding: 4px 8px; border-radius: 999px; background: #f1ece3; color: #5a544a; font-size: 9.5px; font-weight: 800; white-space: nowrap; }
+        .folder-chevron { flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; background: #f4efe6; color: #5c554a; display: flex; align-items: center; justify-content: center; transition: transform 0.25s var(--ease); }
+        .folder-chevron svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        details[open] > summary .folder-chevron { transform: rotate(180deg); }
+        .folder-list { display: flex; flex-direction: column; gap: 8px; padding: 12px 10px; border-top: 1px solid var(--line-soft); animation: cardIn 0.28s var(--ease) backwards; }
+        .file-card.folder-file { padding: 12px 46px 12px 12px; border-radius: 16px; background: #fbf8f2; border-color: var(--line-soft); animation: none; gap: 12px; }
+        .folder-file .file-icon { width: 42px; height: 48px; border-radius: 10px; font-size: 9px; }
+        .folder-file .file-info h3 { font-size: 14px; line-height: 1.25; }
+        .folder-file .file-info p { font-size: 11.5px; }
+        .file-card.folder-file::after { right: 12px; width: 28px; height: 28px; font-size: 13px; }
 
         /* ===== Списки файлов ===== */
         .file-card {
@@ -492,7 +521,7 @@
                         <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9a3 3 0 0 1 3 3V21H8a2 2 0 0 1-2-2V3.5Z"/><path d="M6 17.5h12"/><path d="M9.5 8h5M9.5 12h5"/></svg></span>
                     </span>
                     <span class="menu-title">Инструкции</span>
-                    <span class="menu-desc">Стандарты VM</span>
+                    <span class="menu-desc">Стандарты и регламенты</span>
                     <span class="menu-meta" id="menu-count-instructions"></span>
                 </button>
             </div>
@@ -565,7 +594,8 @@
     </div>
 
     <div id="view-instructions" class="section-view hidden">
-        <h2 class="section-title">Инструкции VM</h2>
+        <h2 class="section-title">Инструкции</h2>
+        <p class="section-note">Стандарты работы магазина: VM, интернет-магазин, касса и склад.</p>
         <div id="vm-list" style="display:flex;flex-direction:column;gap:12px;"></div>
     </div>
 
@@ -732,6 +762,42 @@
         { title: "Retail Standarts", subtitle: "LI-NING · 2023", file: "VM/RETAIL_STANDARTS.pdf" }
     ];
 
+    var internetInstructions = [
+        { title: "Инструкция по работе с Интернет-магазином", subtitle: "PDF · 47 стр.", file: "Интернет магазин/Инструкция по работе с Интернет-магазином.pdf" },
+        { title: "Памятка по работе с интернет-заказами", subtitle: "PDF · 8 стр.", file: "Интернет магазин/Памятка по работе с интернет-заказами (1).pdf" },
+        { title: "Инструкция по работе с предоплаченным товаром на сайте", subtitle: "PDF · 12 стр.", file: "Интернет магазин/Инструкция по работе с предоплаченным товаром на сайте.pdf" },
+        { title: "Инструкция по заказам курьерской доставкой", subtitle: "PDF · 7 стр.", file: "Интернет магазин/Инструкция по Заказам Курьерской доставкой.pdf" },
+        { title: "Возврат СДЭК в магазин", subtitle: "PDF · 4 стр.", file: "Интернет магазин/Возврат СДЭК в магазин.pdf" },
+        { title: "Что делать, если не нашли товар", subtitle: "PDF · 3 стр.", file: "Интернет магазин/Что делать если не нашли товар.pdf" }
+    ];
+
+    var kassaInstructions = [
+        { title: "Ведение ежедневной документации в магазине", subtitle: "PDF · 4 стр.", file: "Касса/Ведение ежедневной документации в магазине.pdf" },
+        { title: "Инструкция по использованию подарочных карт", subtitle: "PDF · 7 стр.", file: "Касса/Инструкция по использования подарочных карт v0.2_1 (1).pdf" },
+        { title: "Медиа-конверт. Инструкция", subtitle: "PDF · 5 стр.", file: "Касса/Медиа-конверт. Инструкция.pdf" },
+        { title: "Перемещение ДС между кассами", subtitle: "PDF · 4 стр.", file: "Касса/Перемещение ДС между кассами.pdf" },
+        { title: "Приказ о лимитах в кассах магазинов", subtitle: "PDF · 2 стр.", file: "Касса/Приказ о лимитах в кассах магазинов.pdf" },
+        { title: "Проверка транзакции по банковскому терминалу", subtitle: "PDF · 2 стр.", file: "Касса/Проверка транзакции по банковскому терминалу.pdf" }
+    ];
+
+    var skladInstructions = [
+        { title: "Инструкция по инвентаризации товара", subtitle: "PDF · 15 стр.", file: "Склад/Инструкция по инвентаризации товара.pdf" },
+        { title: "Списание брака", subtitle: "PDF · 27 стр.", file: "Склад/Списание брака.pdf" }
+    ];
+
+    var instructionFolders = [
+        { mark: "VM", title: "VM", note: "Visual Merchandising", items: vmInstructions },
+        { mark: "WEB", title: "Интернет магазин", note: "Заказы, доставка и возвраты", items: internetInstructions },
+        { mark: "КАССА", title: "Касса", note: "Оплата, лимиты и отчётность", items: kassaInstructions },
+        { mark: "СКЛАД", title: "Склад", note: "Инвентаризация и списание брака", items: skladInstructions }
+    ];
+
+    function instructionCount() {
+        var total = 0;
+        for (var i = 0; i < instructionFolders.length; i++) total += instructionFolders[i].items.length;
+        return total;
+    }
+
     var historyExtensions = ['png', 'jpg', 'jpeg', 'webp'];
     var historyMediaInitialized = false;
     var pdfState = {
@@ -762,7 +828,8 @@
         var tech = document.getElementById('menu-count-tech');
         if (tech) tech.textContent = techCount + ' ' + pluralRu(techCount, 'технология', 'технологии', 'технологий');
         var instr = document.getElementById('menu-count-instructions');
-        if (instr) instr.textContent = vmInstructions.length + ' ' + pluralRu(vmInstructions.length, 'инструкция', 'инструкции', 'инструкций');
+        var instrCount = instructionCount();
+        if (instr) instr.textContent = instrCount + ' ' + pluralRu(instrCount, 'инструкция', 'инструкции', 'инструкций');
     }
 
     function getTg() {
@@ -832,20 +899,41 @@
         var container = document.getElementById('vm-list');
         if (!container) return;
         container.innerHTML = '';
-        for (var i = 0; i < vmInstructions.length; i++) {
-            var item = vmInstructions[i];
-            var div = document.createElement('div');
-            div.className = 'file-card';
-            div.setAttribute('data-index', i);
-            div.onclick = (function(idx) {
-                return function() {
-                    currentPdfItem = vmInstructions[idx];
-                    navigate('presentation-detail');
-                };
-            })(i);
-            div.innerHTML = '<div class="file-icon">VM</div>' +
-                '<div class="file-info"><h3>' + item.title + '</h3><p>' + item.subtitle + '</p></div>';
-            container.appendChild(div);
+        for (var g = 0; g < instructionFolders.length; g++) {
+            var folder = instructionFolders[g];
+            var details = document.createElement('details');
+            details.className = 'folder-card';
+            if (g === 0) details.open = true;
+
+            var summary = document.createElement('summary');
+            summary.className = 'folder-head';
+            summary.innerHTML = '<span class="folder-mark">' + folder.mark + '</span>' +
+                '<span class="folder-copy"><span class="folder-name">' + folder.title + '</span>' +
+                '<span class="folder-note">' + folder.note + '</span></span>' +
+                '<span class="folder-count">' + folder.items.length + ' ' + pluralRu(folder.items.length, 'документ', 'документа', 'документов') + '</span>' +
+                '<span class="folder-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>';
+
+            var list = document.createElement('div');
+            list.className = 'folder-list';
+            for (var i = 0; i < folder.items.length; i++) {
+                var item = folder.items[i];
+                var div = document.createElement('div');
+                div.className = 'file-card folder-file';
+                div.setAttribute('data-file', item.file);
+                div.onclick = (function(pdf) {
+                    return function() {
+                        currentPdfItem = pdf;
+                        navigate('presentation-detail');
+                    };
+                })(item);
+                div.innerHTML = '<div class="file-icon">PDF</div>' +
+                    '<div class="file-info"><h3>' + item.title + '</h3><p>' + item.subtitle + '</p></div>';
+                list.appendChild(div);
+            }
+
+            details.appendChild(summary);
+            details.appendChild(list);
+            container.appendChild(details);
         }
     }
 
