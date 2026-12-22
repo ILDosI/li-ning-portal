@@ -162,16 +162,27 @@
         .menu-btn-presentations .menu-desc { max-width: 260px; }
         .menu-btn-presentations .menu-arrow { background: #fffaf4; }
 
-        .menu-duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; animation: riseIn 0.5s var(--ease) 0.24s backwards; }
-        .menu-duo .menu-btn { min-height: 138px; padding: 14px 14px 12px; border-radius: 22px; gap: 4px; animation: none; }
-        .menu-duo .menu-top { justify-content: space-between; align-items: flex-start; }
+        .menu-duo { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 12px; align-items: stretch; animation: riseIn 0.5s var(--ease) 0.24s backwards; }
+        .menu-duo > .menu-btn { min-height: 138px; padding: 14px 14px 12px; border-radius: 22px; gap: 4px; animation: none; }
+        .menu-duo > .menu-btn .menu-top { justify-content: space-between; align-items: flex-start; }
         .menu-duo .menu-num { padding-top: 2px; }
         .menu-icon { width: 36px; height: 36px; border-radius: 13px; display: flex; align-items: center; justify-content: center; background: var(--red-soft); color: var(--red); }
         .menu-icon svg { width: 22px; height: 22px; display: block; }
-        .menu-duo .menu-title { margin-top: 7px; font-size: 18.5px; letter-spacing: -0.03em; }
-        .menu-duo .menu-desc { font-size: 11.5px; }
-        .menu-duo .menu-meta { margin-top: auto; padding: 6px 0 0; background: none; border-radius: 0; font-size: 10.5px; color: #5a544a; }
+        .menu-duo > .menu-btn .menu-title { margin-top: 7px; font-size: 18.5px; letter-spacing: -0.03em; }
+        .menu-duo > .menu-btn .menu-desc { font-size: 11.5px; }
+        .menu-duo > .menu-btn .menu-meta { margin-top: auto; padding: 6px 0 0; background: none; border-radius: 0; font-size: 10.5px; color: #5a544a; }
         .menu-btn-instructions .menu-icon { background: var(--ink); color: #fffdf8; }
+        .menu-btn-regulations .menu-icon { background: var(--red-soft); color: var(--red); }
+        .menu-stack { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+        .menu-btn-compact { flex: 1; flex-direction: row; align-items: center; gap: 8px; padding: 9px 10px 9px 11px; border-radius: 20px; min-height: 0; animation: none; }
+        .menu-btn-compact .menu-icon { flex-shrink: 0; width: 34px; height: 34px; border-radius: 11px; }
+        .menu-btn-compact .menu-icon svg { width: 19px; height: 19px; }
+        .menu-compact-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+        .menu-compact-head { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; }
+        .menu-btn-compact .menu-num-corner { position: absolute; top: 8px; right: 10px; padding-top: 0; font-size: 8px; line-height: 1; }
+        .menu-duo .menu-btn-compact .menu-title { margin-top: 0; font-size: 17px; line-height: 1.12; letter-spacing: -0.035em; }
+        .menu-duo .menu-btn-compact .menu-desc { font-size: 10.5px; line-height: 1.3; white-space: nowrap; }
+        .menu-duo .menu-btn-compact .menu-meta { margin-top: 0; padding: 0; background: none; border-radius: 0; font-size: 10px; line-height: 1.25; color: #5a544a; }
 
         @media (hover: hover) {
             .menu-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-soft); border-color: #cdc4b6; }
@@ -461,8 +472,13 @@
             header { padding-left: 16px; padding-right: 16px; }
             .menu-btn-history .menu-title { font-size: 27px; }
             .menu-duo { gap: 10px; }
-            .menu-duo .menu-btn { padding-left: 13px; padding-right: 13px; }
-            .menu-duo .menu-title { font-size: 18px; }
+            .menu-duo > .menu-btn { padding-left: 13px; padding-right: 13px; }
+            .menu-duo > .menu-btn .menu-title { font-size: 18px; }
+            .menu-btn-compact { padding: 8px 8px 8px 9px; gap: 6px; }
+            .menu-btn-compact .menu-icon { width: 30px; height: 30px; border-radius: 10px; }
+            .menu-btn-compact .menu-icon svg { width: 17px; height: 17px; }
+            .menu-duo .menu-btn-compact .menu-title { font-size: 16px; }
+            .menu-duo .menu-btn-compact .menu-desc { font-size: 10px; }
             .hub-foot { letter-spacing: 0.12em; }
         }
         @media (prefers-reduced-motion: reduce) {
@@ -515,15 +531,26 @@
                     <span class="menu-desc">База знаний</span>
                     <span class="menu-meta" id="menu-count-tech"></span>
                 </button>
-                <button class="menu-btn menu-btn-instructions" onclick="navigate('instructions')">
-                    <span class="menu-top">
-                        <span class="menu-num">04</span>
+                <div class="menu-stack">
+                    <button class="menu-btn menu-btn-compact menu-btn-instructions" onclick="navigate('instructions')">
                         <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9a3 3 0 0 1 3 3V21H8a2 2 0 0 1-2-2V3.5Z"/><path d="M6 17.5h12"/><path d="M9.5 8h5M9.5 12h5"/></svg></span>
-                    </span>
-                    <span class="menu-title">Инструкции</span>
-                    <span class="menu-desc">Стандарты и регламенты</span>
-                    <span class="menu-meta" id="menu-count-instructions"></span>
-                </button>
+                        <span class="menu-compact-copy">
+                            <span class="menu-compact-head"><span class="menu-title">Инструкции</span></span>
+                            <span class="menu-desc">Рабочие инструкции</span>
+                            <span class="menu-meta" id="menu-count-instructions"></span>
+                        </span>
+                        <span class="menu-num menu-num-corner">04</span>
+                    </button>
+                    <button class="menu-btn menu-btn-compact menu-btn-regulations" onclick="navigate('regulations')">
+                        <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.3 3.1 8.2 7.5 9.5 4.4-1.3 7.5-5.2 7.5-9.5V6L12 3Z"/><path d="m8.7 12 2.2 2.2 4.4-4.4"/></svg></span>
+                        <span class="menu-compact-copy">
+                            <span class="menu-compact-head"><span class="menu-title">Регламенты</span></span>
+                            <span class="menu-desc">Порядок работы</span>
+                            <span class="menu-meta" id="menu-count-regulations"></span>
+                        </span>
+                        <span class="menu-num menu-num-corner">05</span>
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -597,6 +624,12 @@
         <h2 class="section-title">Инструкции</h2>
         <p class="section-note">Стандарты работы магазина: VM, интернет-магазин, касса и склад.</p>
         <div id="vm-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+
+    <div id="view-regulations" class="section-view hidden">
+        <h2 class="section-title">Регламенты</h2>
+        <p class="section-note">Правила и порядок работы магазинов и компании.</p>
+        <div id="regulations-list" style="display:flex;flex-direction:column;gap:12px;"></div>
     </div>
 
     <div id="view-history" class="section-view hidden">
@@ -798,6 +831,36 @@
         return total;
     }
 
+    var regulationsItems = [
+        { title: "№ 1 · По документообороту при приеме и увольнении сотрудников", subtitle: "PDF · 4 стр.", file: "Регламенты/№ 1 По документообороту при приеме и увольнении сотрудников.pdf" },
+        { title: "№ 2 · По выдаче учёту и списанию корпоративной формы", subtitle: "PDF · 5 стр.", file: "Регламенты/№2 По выдаче учёту и списанию корпоративной формы.pdf" },
+        { title: "№ 3 · Ношения и использования корпоративных бейджей", subtitle: "PDF · 6 стр.", file: "Регламенты/№3 Ношения и использования корпоративных бейджей.pdf" },
+        { title: "№ 4 · Временного перевода сотрудника в другой магазин для оказания помощи", subtitle: "PDF · 4 стр.", file: "Регламенты/№4 Временного перевода сотрудника в другой магазин для оказания помощи.pdf" },
+        { title: "№ 5 · По списанию и оприходованию товара", subtitle: "PDF · 5 стр.", file: "Регламенты/№5 По списанию и оприходованию товара.pdf" },
+        { title: "№ 6 · По организации хранения и вывозу архивных документов", subtitle: "PDF · 7 стр.", file: "Регламенты/№6 По организации хранения и вывозу архивных документов.pdf" },
+        { title: "№ 7 · Проведения квартальной инвентаризации IT-оборудования", subtitle: "PDF · 8 стр.", file: "Регламенты/№7 Проведения квартальной инвентаризации IT-оборудования.pdf" },
+        { title: "№ 8 · По процедуре пробития товара на кассе", subtitle: "PDF · 4 стр.", file: "Регламенты/№8 По процедуре пробития товара на кассе.pdf" },
+        { title: "№ 9 · Обслуживания покупателей на кассе", subtitle: "PDF · 5 стр.", file: "Регламенты/№9 Обслуживания покупателей на кассе.pdf" },
+        { title: "№ 10 · По проведению инвентаризации в магазинах", subtitle: "PDF · 5 стр.", file: "Регламенты/№10 По проведению инвентаризации в магазинах.pdf" },
+        { title: "№ 11 · По использованию упаковочных пакетов для покупателей", subtitle: "PDF · 7 стр.", file: "Регламенты/№11 По использованию упаковочных пакетов для покупателей.pdf" },
+        { title: "№ 12 · По предоставлению скидок в магазинах", subtitle: "PDF · 5 стр.", file: "Регламенты/№12 по предоставлению скидок в магазинах.pdf" },
+        { title: "№ 13 · По поставкам и отправкам товара", subtitle: "PDF · 4 стр.", file: "Регламенты/№13 по поставкам и отправкам товара.pdf" },
+        { title: "№ 14 · По проведение утренней уборки в магазине", subtitle: "PDF · 5 стр.", file: "Регламенты/№14 по проведение утренней уборки в магазине.pdf" },
+        { title: "№ 15 · По кассовой дисциплине", subtitle: "PDF · 5 стр.", file: "Регламенты/№15 по кассовой дисциплине.pdf" },
+        { title: "№ 16 · По учету прихода и ухода сотрудников", subtitle: "PDF · 5 стр.", file: "Регламенты/№16 по учету прихода и ухода сотрудников.pdf" },
+        { title: "№ 17 · По обработке интернет-заказов магазина", subtitle: "PDF · 6 стр.", file: "Регламенты/№17 По обработке интернет-заказов магазина.pdf" },
+        { title: "№ 18 · По работе с возвратами и обменами товаров", subtitle: "PDF · 4 стр.", file: "Регламенты/№18 По работе с возвратами и обменами товаров.pdf" },
+        { title: "№ 19 · По работе с наличными денежными средствами", subtitle: "PDF · 5 стр.", file: "Регламенты/№19 по работе с наличными денежными средствами.pdf" },
+        { title: "№ 20 · По заполнению и проверке Медиа-конверта", subtitle: "PDF · 4 стр.", file: "Регламенты/№20 по заполнению и проверке Медиа-конверта.pdf" },
+        { title: "№ 21 · По работе с подарочными картами", subtitle: "PDF · 4 стр.", file: "Регламенты/№21 по работе с подарочными картами.pdf" },
+        { title: "№ 22 · По перемещению оборудования между магазинами и центральным складом", subtitle: "PDF · 5 стр.", file: "Регламенты/№22 по перемещению оборудования между магазинами и центральным складом.pdf" },
+        { title: "№ 23 · По заказу товаров через Комус и учёту бутылей воды", subtitle: "PDF · 7 стр.", file: "Регламенты/№23по заказу товаров через Комус и учёту бутылей воды.pdf" }
+    ];
+
+    var regulationFolders = [
+        { mark: "REG", title: "Все регламенты", note: "Правила работы компании", items: regulationsItems }
+    ];
+
     var historyExtensions = ['png', 'jpg', 'jpeg', 'webp'];
     var historyMediaInitialized = false;
     var pdfState = {
@@ -830,6 +893,8 @@
         var instr = document.getElementById('menu-count-instructions');
         var instrCount = instructionCount();
         if (instr) instr.textContent = instrCount + ' ' + pluralRu(instrCount, 'инструкция', 'инструкции', 'инструкций');
+        var regs = document.getElementById('menu-count-regulations');
+        if (regs) regs.textContent = regulationsItems.length + ' ' + pluralRu(regulationsItems.length, 'регламент', 'регламента', 'регламентов');
     }
 
     function getTg() {
@@ -895,12 +960,12 @@
         }
     }
 
-    function renderVmList() {
-        var container = document.getElementById('vm-list');
+    function renderFolderList(containerId, folders) {
+        var container = document.getElementById(containerId);
         if (!container) return;
         container.innerHTML = '';
-        for (var g = 0; g < instructionFolders.length; g++) {
-            var folder = instructionFolders[g];
+        for (var g = 0; g < folders.length; g++) {
+            var folder = folders[g];
             var details = document.createElement('details');
             details.className = 'folder-card';
             if (g === 0) details.open = true;
@@ -936,6 +1001,9 @@
             container.appendChild(details);
         }
     }
+
+    function renderVmList() { renderFolderList('vm-list', instructionFolders); }
+    function renderRegulationsList() { renderFolderList('regulations-list', regulationFolders); }
 
     /* ===== ТЕХНОЛОГИИ ===== */
     function initTechFilters() {
@@ -1876,7 +1944,7 @@
             cancelPdfRender();
         }
 
-        var views = ['menu', 'presentations', 'presentation-detail', 'tech', 'instructions', 'history', 'profile'];
+        var views = ['menu', 'presentations', 'presentation-detail', 'tech', 'instructions', 'regulations', 'history', 'profile'];
         for (var i = 0; i < views.length; i++) {
             var el = document.getElementById('view-' + views[i]);
             if (el) el.classList.add('hidden');
@@ -1904,7 +1972,7 @@
         if (view === 'history') {
             initHistoryMedia();
         }
-        if (view === 'presentations' || view === 'instructions') {
+        if (view === 'presentations' || view === 'instructions' || view === 'regulations') {
             preloadPdfJs();
         }
     }
@@ -1953,6 +2021,7 @@
     initTelegram();
     renderPresentationsList();
     renderVmList();
+    renderRegulationsList();
     initTechFilters();
     updateMenuCounts();
     initPinchZoom();
